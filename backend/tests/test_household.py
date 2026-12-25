@@ -13,7 +13,7 @@ def conn(tmp_path):
 
 
 def receipt(no):
-    return ParsedReceipt([Line("7290004131074", qty=1, unit_price=7.35, total=7.35)], "2026-12-20 12:41:00", 7.35,
+    return ParsedReceipt([Line("7290004131074", qty=1, unit_price=7.35, total=7.35)], "2026-12-10 10:00:00", 7.35,
                          receipt_no=no)
 
 

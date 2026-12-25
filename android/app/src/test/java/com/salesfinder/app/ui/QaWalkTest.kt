@@ -109,7 +109,7 @@ class QaWalkTest {
 
     @Test fun receipts() {
         tab("הקניות שלנו"); waitText("קבלות (", true); ui.onAllNodes(hasText("קבלות (", substring = true)).onFirst().performClick()
-        waitText("94.32"); see("receipts"); ui.onAllNodes(hasText("94.32", substring = true)).onFirst().performClick()
+        waitText("סופר ברקת"); see("receipts"); ui.onAllNodes(hasText("סופר ברקת", substring = true)).onFirst().performClick()
         waitText("₪", true); ui.waitUntilAtLeastOneExists(hasText("סה\"כ", substring = true), 20_000); see("receipt")
     }
 

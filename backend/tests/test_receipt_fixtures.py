@@ -10,7 +10,7 @@ from sales_finder.deals import normalize_barcode
 from private_samples import RECEIPTS
 
 FIXTURES = sorted(p for p in RECEIPTS.glob("*.json")
-                  if not p.name.endswith((".ocr.json", ".vision.json", ".parts.json")))  # raw OCR output, not ground truth
+                  if not p.name.endswith((".ocr.json", ".vision.json", ".parts.json", ".transcript.json")))
 
 
 @pytest.mark.parametrize("path", FIXTURES, ids=lambda p: p.stem)

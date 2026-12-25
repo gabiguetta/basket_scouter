@@ -258,7 +258,7 @@ fun endsLabel(ends: String?, today: java.time.LocalDate = java.time.LocalDate.no
 fun shortDate(iso: String): String =
     runCatching { java.time.LocalDate.parse(iso.take(10)).let { "${it.dayOfMonth}/${it.monthValue}" } }.getOrDefault(iso)
 
-/** "2026-12-24 13:16" -> "24/12 13:16", with the year only when it isn't this one. */
+/** "2026-12-24 10:00" -> "24/12 10:00", with the year only when it isn't this one. */
 fun dateTime(iso: String, today: java.time.LocalDate = java.time.LocalDate.now()): String {
     val day = runCatching { java.time.LocalDate.parse(iso.take(10)) }.getOrNull() ?: return iso
     val year = if (day.year == today.year) "" else "/${day.year}"

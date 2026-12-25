@@ -15,7 +15,7 @@ from .receipt import _DATE, _TIME, Box, Line, ParsedReceipt, _settle_total, grou
 
 _QTY = re.compile(r"^\d{1,4}\.\d{3}$")          # 0.587 / 2.000: quantity or weight
 _MONEY = re.compile(r"^-?\d{1,5}\.\d{2}$")
-_INVOICE_NO = re.compile(r"^\d{4}/(\d{6,12})$")    # "2026/979001176"
+_INVOICE_NO = re.compile(r"^\d{4}/(\d{6,12})$")    # "2026/123456789"
 _CHARGE_WORDS = ("משלוח", "דמי", "ליקוט")            # delivery / picking fees: not products
 MIN_TEXT_CHARS = 200                                # fewer: a scanned PDF
 

@@ -159,7 +159,7 @@ class ParsedReceipt:
     flags: list[str] = field(default_factory=list)
     trailing_amounts: list[float] = field(default_factory=list)  # amounts after the last item
     # Read from the Hebrew text (Google Vision only):
-    receipt_no: str | None = None       # "חשבונית מס/קבלה 1000000795": identifies a receipt for duplicates
+    receipt_no: str | None = None       # "חשבונית מס/קבלה 1234567890": identifies a receipt for duplicates
     printed_items: int | None = None    # "13 פריטים", printed near the end
     total_label_seen: bool = False      # a "לתשלום" / "סה"כ" row: the end of the receipt is in the photo
     charges: float = 0.0                # delivery and other fees (online orders): in the total, not products

@@ -50,7 +50,7 @@ class NewsTest {
         fun c(name: String, matched: Int, saving: Double) = StoreComparison(name, "1", name, matched, 12, 100.0, 100.0 - saving, saving, saving)
         fun line(day: String, vararg c: StoreComparison) = receiptBottomLine(ReceiptResult(purchasedAt = day, comparisons = c.toList()), today)
         assertEquals("10 מתוך 12 המוצרים נמכרים גם ברמי לוי, ושם הם עולים היום ₪15.44 פחות.",
-            line("2026-12-20 12:41:00", c("BE", 1, 40.0), c("רמי לוי", 10, 15.44), c("חביב", 9, -3.0)))
+            line("2026-12-20 10:00:00", c("BE", 1, 40.0), c("רמי לוי", 10, 15.44), c("חביב", 9, -3.0)))
         assertEquals("על המוצרים שנמכרים גם בחנויות האחרות שלכם, לא הייתם משלמים פחות באף אחת מהן.", line("2026-12-20", c("חביב", 9, -3.0)))
         assertNull(line("2026-12-20", c("חביב", 9, 2.0)))          // too little to say
         assertNull(line("2026-11-11", c("רמי לוי", 10, 15.0)))     // today's prices say nothing about then

@@ -95,7 +95,7 @@ def receipt():
         lines=[Line(MILK, qty=1, unit_price=7.35, total=7.35), Line(MILK, qty=1, unit_price=7.35, total=7.35),
                Line("285", weight_kg=1.0, unit_price=12.90, total=12.90),
                Line("215", weight_kg=0.5, unit_price=9.90, total=4.95)],
-        purchased_at="2026-12-20 12:41:00", total=32.55)
+        purchased_at="2026-12-10 10:00:00", total=32.55)
 
 
 def test_store_identified_by_printed_prices(market):
@@ -133,12 +133,12 @@ def part(codes_totals, trailing=(), date=None):
 
 
 def test_merge_drops_overlapping_lines():
-    a = part([("A", 1.0), ("B", 2.0), ("C", 3.0)], date="2026-12-20 12:41:00")
+    a = part([("A", 1.0), ("B", 2.0), ("C", 3.0)], date="2026-12-10 10:00:00")
     b = part([("B", 2.0), ("C", 3.0), ("D", 4.0)], trailing=[10.0])
     from sales_finder.receipt import merge_parts
     m = merge_parts([a, b])
     assert [l.code for l in m.lines] == ["A", "B", "C", "D"]
-    assert m.total == 10.0 and m.complete and m.purchased_at == "2026-12-20 12:41:00"
+    assert m.total == 10.0 and m.complete and m.purchased_at == "2026-12-10 10:00:00"
 
 
 def test_merge_keeps_real_duplicate_at_boundary_when_total_says_so():
@@ -166,7 +166,7 @@ def test_real_receipt_split_into_two_overlapping_photos():
     m = merge_parts([parse_boxes(top), parse_boxes(bottom)])
     want = receipt_sample("super-bareket-009-2026-12-20.json")
     assert [(l.code, l.total) for l in m.lines] == [(l["code"], l["total"]) for l in want["lines"]]
-    assert m.total == 94.32 and m.complete
+    assert m.total == want["total"] and m.complete
 
 
 def test_reupload_of_same_receipt_keeps_one_copy(market):
@@ -189,13 +189,13 @@ def test_reupload_of_same_receipt_keeps_one_copy(market):
 def test_duplicate_found_by_receipt_number_or_same_day_and_total(market):
     _, conn = market
     full = receipt()
-    full.receipt_no = "1000000795"
+    full.receipt_no = "1234567890"
     rid, _ = save(conn, full, ("bar", "9"), "dev-1")
-    misread_time = ParsedReceipt(full.lines, full.purchased_at[:11] + "13:41:00", full.total)
+    misread_time = ParsedReceipt(full.lines, full.purchased_at[:11] + "11:00:00", full.total)
     assert save(conn, misread_time, ("bar", "9"), "dev-1")[0] == rid          # same day, same total
-    other_no = ParsedReceipt(full.lines, full.purchased_at, full.total, receipt_no="1000000999")
+    other_no = ParsedReceipt(full.lines, full.purchased_at, full.total, receipt_no="1234567999")
     assert save(conn, other_no, ("bar", "9"), "dev-1")[1] is None             # a different receipt number wins
-    same_no = ParsedReceipt(full.lines[:2], None, None, receipt_no="1000000795")
+    same_no = ParsedReceipt(full.lines[:2], None, None, receipt_no="1234567890")
     assert save(conn, same_no, ("bar", "9"), "dev-1")[0] == rid
 
 
@@ -283,18 +283,6 @@ def test_the_cost_elsewhere_counts_offers_only_as_far_as_they_go():
 
 # --- Rami Levy: code in the middle, quantities / discounts / packaging on rows of their own ---------
 
-# Transcribed from the paper: (code, quantity or kg net of packaging, paid after discounts)
-RAMI_LINES = [
-    ("420", 0.884, 8.75), ("601570008917", 1, 18.90), ("111", 3.02, 14.80), ("104", 0.704, 4.16), ("101", 0.256, 2.53),
-    ("7290113460607", 3, 10.00), ("7290113192355", 1, 10.90), ("108", 0.628, 3.09), ("7290014940901", 2, 31.80),
-    ("7290117263389", 1, 17.90), ("7290003060535", 2, 9.80), ("7290119673124", 2, 15.00), ("2680338", 1.097, 31.71),
-    ("2680338", 1.071, 30.95), ("2681137", 0.942, 56.43), ("742259241901", 2, 29.00), ("2683728", 1.146, 57.19),
-    ("7290107958035", 1, 19.90), ("7290015282673", 2, 20.00), ("7290002253174", 1, 9.50), ("7290002253150", 1, 9.50),
-    ("7290002253167", 1, 9.50), ("7290108273670", 3, 18.00), ("7290111346347", 1, 9.90), ("7290000057118", 1, 25.90),
-    ("7290011194246", 1, 6.60), ("7290002157953", 1, 17.90), ("7290011378769", 1, 11.90), ("7290000075204", 1, 7.90),
-    ("5998", 5, 0.50)]
-
-
 def rami_parts():
     raw = receipt_sample("rami-levy-34-2026-12-24.parts.json")
     return {n: parse_boxes([Box(*t) for t in toks]) for n, toks in raw.items()}
@@ -305,9 +293,10 @@ def test_long_rami_levy_receipt_in_three_tilted_photos(order):
     from sales_finder.receipt import merge_parts
     p = rami_parts()
     m = merge_parts([p[n] for n in order])
-    assert [(l.code, l.weight_kg or l.qty, l.total) for l in m.lines] == RAMI_LINES
-    assert m.total == 519.91 and m.complete
-    assert m.purchased_at == "2026-12-24 13:16:00" and m.receipt_no == "0346205070599"
+    want = receipt_sample("rami-levy-34-2026-12-24.transcript.json")      # transcribed from the paper by hand
+    assert [[l.code, l.weight_kg or l.qty, l.total] for l in m.lines] == want["lines"]
+    assert m.total == want["total"] and m.complete
+    assert m.purchased_at == want["purchased_at"] and m.receipt_no == want["receipt_no"]
     assert m.lines[3].name == "פלפל אדום"
 
 

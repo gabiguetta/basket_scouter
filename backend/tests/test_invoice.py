@@ -1,6 +1,8 @@
 """PDF invoices (online shops). The real invoice has personal details, so it stays in
 data/private (not in the repo); the table logic is also tested on a synthetic one."""
 
+import json
+
 import pytest
 
 from sales_finder.invoice import parse_table
@@ -17,9 +19,9 @@ def row(y, *cells):
 
 def synthetic():
     boxes = []
-    boxes += row(100, ("2026/979001176", 240), ("חשבונית", 400))
-    boxes += row(130, ("11/11/2026", 55))
-    boxes += row(142, ("10:08", 77))
+    boxes += row(100, ("2026/123456789", 240), ("חשבונית", 400))
+    boxes += row(130, ("10/12/2026", 55))
+    boxes += row(142, ("10:00", 77))
     boxes += row(250, ('סה"כ', 49), ('סה"כ', 160))
     boxes += row(256, ("הנחה", 95), ("מחיר", 132), ("קוד", 502), ("מס", 545))
     boxes += row(262, ("כולל", 63), ("כמות", 161))
@@ -41,7 +43,7 @@ def test_invoice_table_columns_by_header():
     assert [(l.code, l.qty, l.weight_kg, l.total) for l in r.lines] == [
         ("2028", None, 0.587, 2.88), ("7290004127336", 2.0, None, 12.2), ("5425027890888", 1.0, None, 14.9)]
     assert r.charges == 35.9 and r.total == 65.88 and r.complete
-    assert r.receipt_no == "979001176" and r.purchased_at == "2026-11-11 10:08:00"
+    assert r.receipt_no == "123456789" and r.purchased_at == "2026-12-10 10:00:00"
 
 
 def test_no_table_header_means_not_an_invoice():
@@ -52,4 +54,5 @@ def test_no_table_header_means_not_an_invoice():
 def test_real_victory_invoice():
     from sales_finder.invoice import pdf_boxes
     r = parse_table(pdf_boxes(PRIVATE.read_bytes()))
-    assert len(r.lines) == 34 and r.lines_sum == 730.4 and r.charges == 35.9 and r.total == 766.3 and r.complete
+    want = json.loads(PRIVATE.with_suffix(".json").read_text(encoding="utf-8"))
+    assert {"lines": len(r.lines), "lines_sum": r.lines_sum, "charges": r.charges, "total": r.total} == want and r.complete
