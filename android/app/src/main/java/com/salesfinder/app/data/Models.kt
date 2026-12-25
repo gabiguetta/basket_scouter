@@ -597,8 +597,10 @@ data class PlanStore(
     val delivery: Double = 0.0,
     /** The bottom line: [estimated] with [delivery]. Stores are ranked by it. */
     @SerialName("final") val sum: Double = estimated,
-    /** Has at least half of the items; otherwise it isn't a place to do this shopping. */
+    /** Has at least half of the items and takes an order this size; otherwise it isn't a place to do this shopping. */
     val enough: Boolean = true,
+    /** The smallest order this online shop takes, when the list there comes to less. */
+    @SerialName("min_order") val minOrder: Double? = null,
 )
 
 @Serializable

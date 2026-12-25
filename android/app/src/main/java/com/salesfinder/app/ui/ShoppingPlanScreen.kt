@@ -151,7 +151,8 @@ private fun BottomLineCard(plan: ShoppingPlan) {
             b.made?.let { Text(it, style = small) }
             b.extra?.let { Text(it, style = small) }
             val (full, partial) = plan.stores.filter { it.itemsFound > 0 }.partition { it.enough }
-            val out = partial + plan.stores.filter { it.itemsFound == 0 }
+            val tooSmall = partial.filter { it.minOrder != null }
+            val out = partial - tooSmall.toSet() + plan.stores.filter { it.itemsFound == 0 }
             if (plan.stores.size > 1) Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 Text("השוואה בין החנויות", Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
@@ -169,12 +170,17 @@ private fun BottomLineCard(plan: ShoppingPlan) {
                     }
                 }
                 if (out.isNotEmpty()) Text("לא בהשוואה, כי יש בהן פחות מחצי מהרשימה: ${out.joinToString(", ") { shortName(it.store ?: it.chain) }}", style = small)
+                tooSmall.forEach { Text(belowMinimum(it), style = small) }
                 if (full.any { it.missing.isNotEmpty() }) Text("הסכומים הם לכל הרשימה: מה שחסר בחנות נספר לפי מחירו בחנויות האחרות.", style = small)
                 if (plan.items.any { it.cheapest?.isWeighted == true }) Text("מוצרים במשקל נספרו לפי ק\"ג.", style = small)
             }
         }
     }
 }
+
+/** "Victory takes orders from ₪250; the list there comes to ₪120." */
+internal fun belowMinimum(s: PlanStore) =
+    "ב${shortName(s.store ?: s.chain)} אפשר להזמין רק מ-${shekel(s.minOrder ?: 0.0)}, והרשימה מגיעה שם ל-${shekel(s.total)}"
 
 @Composable
 private fun Header(text: String) =

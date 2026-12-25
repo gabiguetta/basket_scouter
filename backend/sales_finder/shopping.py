@@ -1150,7 +1150,12 @@ def plan(market: Market, list_items: list[dict], usual: list[tuple[str, str | No
                           "missing_cost": missing_cost, "estimated": round(total + missing_cost, 2)})
         # the bottom line stores are ranked by: an online order also costs its delivery
         fee = ONLINE_DELIVERY.get(k[0], DEFAULT_DELIVERY) if k in online else 0.0
-        per_store[-1].update(delivery=fee, final=round(total + missing_cost + fee, 2), enough=bool(n and n * 2 >= len(typical)))
+        # the shop takes no order this small: not a place to buy this list
+        minimum = ONLINE_MIN_ORDER.get(k[0]) if k in online and n else None
+        too_small = minimum is not None and pay < minimum
+        per_store[-1].update(delivery=fee, final=round(total + missing_cost + fee, 2),
+                             enough=bool(n and n * 2 >= len(typical)) and not too_small,
+                             min_order=minimum if too_small else None)
     # a store with under half the items isn't a place to do this shopping, however its estimate looks
     per_store.sort(key=lambda s: (s["items_found"] == 0, not s["enough"], s["final"],
                                   -s["items_found"]))
@@ -1202,9 +1207,12 @@ def plan(market: Market, list_items: list[dict], usual: list[tuple[str, str | No
 # Stores the user only passes by matter when an item on the list is on a good sale there.
 WORTH_THE_TRIP = (15.0, 0.08)   # the cheapest store must save >= ₪15 and >= 8% (like for like)
 ONLINE_MARGIN = 10.0            # an online order is an option when it costs at most this much more
-# Delivery + picking fees per online chain; Victory's from a real invoice (11/2026).
+# Delivery + picking fees per online chain; Victory's from its terms and a real invoice. The other
+# chains were reported at the same fee in 12/2026.
 ONLINE_DELIVERY = {"victory": 35.90}
-DEFAULT_DELIVERY = 30.0
+DEFAULT_DELIVERY = 35.90
+# The smallest order a chain takes, after discounts (victoryonline.co.il/terms, 12/2026).
+ONLINE_MIN_ORDER = {"victory": 250.0}
 DROP_IN_SAVING = (1.0, 0.10)    # a sale at a pass-by store: >= ₪1 and >= 10% below the usual store's price
 
 
@@ -1257,7 +1265,7 @@ def _trip(market: Market, todo: list[dict], prices: dict, per_store: list[dict],
     if on and on != usual:
         fee = ONLINE_DELIVERY.get(on[0], DEFAULT_DELIVERY)
         web = row(on, delivery=fee, with_delivery=round(by_key[on]["estimated"] + fee, 2))
-        if base is None or web and web["with_delivery"] > base + ONLINE_MARGIN:
+        if base is None or by_key[on]["min_order"] or web and web["with_delivery"] > base + ONLINE_MARGIN:
             web = None
     return {
         "priced_items": priced,

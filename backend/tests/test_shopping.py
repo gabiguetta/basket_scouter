@@ -212,16 +212,24 @@ def test_trip_options_appear_when_they_change_the_decision(conn):
     p = shopping.plan(m, shopping.items(conn, "hh"), [], usual_store=("c", "1"), online=frozenset({("v", "1")}))
     t = p["trip"]
     assert (t["usual"]["estimated"], t["cheapest"]["estimated"]) == (85.0, 40.0)       # saves ₪45: worth the trip
-    assert t["online"]["with_delivery"] == round(50.0 + shopping.DEFAULT_DELIVERY, 2)   # ₪80 < ₪85: an option
-    # the bottom line counts delivery: V's goods are cheaper than C's, and with delivery still are; A wins
-    assert [(st["store"], st["final"]) for st in p["stores"]] == [("A", 40.0), ("V", 80.0), ("C", 85.0)]
-    # at a ₪50 fee V costs more than C
-    fee, shopping.DEFAULT_DELIVERY = shopping.DEFAULT_DELIVERY, 50.0
+    assert t["online"]["with_delivery"] == 85.9      # ₪85.90 against ₪85 at the usual store: an option
+    # the bottom line counts delivery: V's goods are far cheaper than C's, but not once delivered; A wins
+    assert [(st["store"], st["final"]) for st in p["stores"]] == [("A", 40.0), ("C", 85.0), ("V", 85.9)]
+    # at a ₪20 fee V costs less than C
+    fee, shopping.DEFAULT_DELIVERY = shopping.DEFAULT_DELIVERY, 20.0
     try:
         p = shopping.plan(m, shopping.items(conn, "hh"), [], usual_store=("c", "1"), online=frozenset({("v", "1")}))
     finally:
         shopping.DEFAULT_DELIVERY = fee
-    assert [(st["store"], st["final"]) for st in p["stores"]] == [("A", 40.0), ("C", 85.0), ("V", 100.0)]
+    assert [(st["store"], st["final"]) for st in p["stores"]] == [("A", 40.0), ("V", 70.0), ("C", 85.0)]
+    # an online shop that takes no order this small is no option and never the bottom line
+    shopping.ONLINE_MIN_ORDER["v"] = 60.0
+    try:
+        p = shopping.plan(m, shopping.items(conn, "hh"), [], usual_store=("c", "1"), online=frozenset({("v", "1")}))
+    finally:
+        del shopping.ONLINE_MIN_ORDER["v"]
+    v = next(st for st in p["stores"] if st["store"] == "V")
+    assert p["trip"]["online"] is None and (v["enough"], v["min_order"]) == (False, 60.0)
 
 
 def test_quantities_are_read_and_kept_apart_from_the_text():
