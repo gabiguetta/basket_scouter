@@ -1,0 +1,444 @@
+{
+ "barcode": {
+  "kind": "gtin",
+  "digits": "7290100687109",
+  "gtin": "07290100687109"
+ },
+ "found": true,
+ "product": {
+  "name": "במבה במילוי נוגט אסם",
+  "manufacturer": "לא ידוע",
+  "quantity": 60.0,
+  "unit": "גרם",
+  "is_weighted": false
+ },
+ "cheapest": {
+  "chain": "victory",
+  "store_id": "97",
+  "store": "ויקטורי אונליין",
+  "item_code": "7290100687109",
+  "gtin": "07290100687109",
+  "name": "חטיף במבה במילוי נוגט",
+  "regular_price": 4.9,
+  "effective_price": 3.33,
+  "is_weighted": false,
+  "unit_price": {
+   "price": 5.55,
+   "per": "100 גרם"
+  },
+  "offer": {
+   "promotion_id": "603853",
+   "description": "9ב30חטיפים בודד אסם",
+   "unit_price": 3.33,
+   "buy_qty": 9.0,
+   "members_only": false,
+   "club": "0",
+   "ends": "2027-01-02 23:59:00",
+   "conditions": []
+  },
+  "members_offer": null,
+  "history": {
+   "is_deal": false,
+   "days": 1,
+   "median": null,
+   "pct_below": null,
+   "reason": "needs 14 days of history"
+  },
+  "nearby": {
+   "is_deal": false,
+   "cheapest_other": {
+    "chain": "rami-levy",
+    "store_id": "34",
+    "store": "רמי לוי פתח תקווה (הסיבים 37)",
+    "price": 3.33
+   },
+   "stores_compared": 6,
+   "pct_below": 0.0
+  },
+  "vs_average": {
+   "average_other": 4.01,
+   "stores_compared": 6,
+   "pct_below": 17.0
+  },
+  "is_notable_deal": false,
+  "possible_code_collision": false
+ },
+ "stores": [
+  {
+   "chain": "victory",
+   "store_id": "97",
+   "store": "ויקטורי אונליין",
+   "item_code": "7290100687109",
+   "gtin": "07290100687109",
+   "name": "חטיף במבה במילוי נוגט",
+   "regular_price": 4.9,
+   "effective_price": 3.33,
+   "is_weighted": false,
+   "unit_price": {
+    "price": 5.55,
+    "per": "100 גרם"
+   },
+   "offer": {
+    "promotion_id": "603853",
+    "description": "9ב30חטיפים בודד אסם",
+    "unit_price": 3.33,
+    "buy_qty": 9.0,
+    "members_only": false,
+    "club": "0",
+    "ends": "2027-01-02 23:59:00",
+    "conditions": []
+   },
+   "members_offer": null,
+   "history": {
+    "is_deal": false,
+    "days": 1,
+    "median": null,
+    "pct_below": null,
+    "reason": "needs 14 days of history"
+   },
+   "nearby": {
+    "is_deal": false,
+    "cheapest_other": {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "price": 3.33
+    },
+    "stores_compared": 6,
+    "pct_below": 0.0
+   },
+   "vs_average": {
+    "average_other": 4.01,
+    "stores_compared": 6,
+    "pct_below": 17.0
+   },
+   "is_notable_deal": false,
+   "possible_code_collision": false
+  },
+  {
+   "chain": "rami-levy",
+   "store_id": "34",
+   "store": "רמי לוי פתח תקווה (הסיבים 37)",
+   "item_code": "7290100687109",
+   "gtin": "07290100687109",
+   "name": "במבה במילוי נוגט אסם",
+   "regular_price": 4.5,
+   "effective_price": 3.33,
+   "is_weighted": false,
+   "unit_price": {
+    "price": 5.55,
+    "per": "100 גרם"
+   },
+   "offer": {
+    "promotion_id": "0001434537",
+    "description": "חטיפי אסם עד 80 גרם 6ב20",
+    "unit_price": 3.33,
+    "buy_qty": 6.0,
+    "members_only": false,
+    "club": "0",
+    "ends": "2027-01-02 23:59:00",
+    "conditions": []
+   },
+   "members_offer": null,
+   "history": {
+    "is_deal": false,
+    "days": 1,
+    "median": null,
+    "pct_below": null,
+    "reason": "needs 14 days of history"
+   },
+   "nearby": {
+    "is_deal": false,
+    "cheapest_other": {
+     "chain": "victory",
+     "store_id": "97",
+     "store": "ויקטורי אונליין",
+     "price": 3.33
+    },
+    "stores_compared": 6,
+    "pct_below": 0.0
+   },
+   "vs_average": {
+    "average_other": 4.01,
+    "stores_compared": 6,
+    "pct_below": 17.0
+   },
+   "is_notable_deal": false,
+   "possible_code_collision": false
+  },
+  {
+   "chain": "fresh-market",
+   "store_id": "47",
+   "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+   "item_code": "7290100687109",
+   "gtin": "07290100687109",
+   "name": "במבה במילוי נוגט אסם",
+   "regular_price": 6.9,
+   "effective_price": 3.75,
+   "is_weighted": false,
+   "unit_price": {
+    "price": 6.25,
+    "per": "100 גרם"
+   },
+   "offer": {
+    "promotion_id": "0001241826",
+    "description": "חטיפי אסם 8 ב30",
+    "unit_price": 3.75,
+    "buy_qty": 8.0,
+    "members_only": false,
+    "club": "0",
+    "ends": "2027-01-02 23:59:00",
+    "conditions": []
+   },
+   "members_offer": null,
+   "history": {
+    "is_deal": false,
+    "days": 1,
+    "median": null,
+    "pct_below": null,
+    "reason": "needs 14 days of history"
+   },
+   "nearby": {
+    "is_deal": false,
+    "cheapest_other": {
+     "chain": "victory",
+     "store_id": "97",
+     "store": "ויקטורי אונליין",
+     "price": 3.33
+    },
+    "stores_compared": 6,
+    "pct_below": -12.6
+   },
+   "vs_average": {
+    "average_other": 3.94,
+    "stores_compared": 6,
+    "pct_below": 4.9
+   },
+   "is_notable_deal": false,
+   "possible_code_collision": false
+  },
+  {
+   "chain": "mahsanei-hashuk",
+   "store_id": "83",
+   "store": "מחסני השוק גבעת שמואל (דוד בן גוריון 18)",
+   "item_code": "7290100687109",
+   "gtin": "07290100687109",
+   "name": "חטיף במבה במילוי נוגט",
+   "regular_price": 5.9,
+   "effective_price": 4.0,
+   "is_weighted": false,
+   "unit_price": {
+    "price": 6.67,
+    "per": "100 גרם"
+   },
+   "offer": {
+    "promotion_id": "3680117",
+    "description": "ג/חטיפי אסם 40-80גרם 7ב28ש",
+    "unit_price": 4.0,
+    "buy_qty": 7.0,
+    "members_only": false,
+    "club": "0",
+    "ends": "2027-01-02 00:00:00",
+    "conditions": []
+   },
+   "members_offer": null,
+   "history": {
+    "is_deal": false,
+    "days": 1,
+    "median": null,
+    "pct_below": null,
+    "reason": "needs 14 days of history"
+   },
+   "nearby": {
+    "is_deal": false,
+    "cheapest_other": {
+     "chain": "victory",
+     "store_id": "97",
+     "store": "ויקטורי אונליין",
+     "price": 3.33
+    },
+    "stores_compared": 6,
+    "pct_below": -20.1
+   },
+   "vs_average": {
+    "average_other": 3.9,
+    "stores_compared": 6,
+    "pct_below": -2.6
+   },
+   "is_notable_deal": false,
+   "possible_code_collision": false
+  },
+  {
+   "chain": "super-bareket",
+   "store_id": "9",
+   "store": "סופר ברקת גבעת שמואל (הזיתים 96)",
+   "item_code": "7290100687109",
+   "gtin": "07290100687109",
+   "name": "במבה במילוי קרם נוגט 60 גרם",
+   "regular_price": 5.5,
+   "effective_price": 4.33,
+   "is_weighted": false,
+   "unit_price": {
+    "price": 7.22,
+    "per": "100 גרם"
+   },
+   "offer": {
+    "promotion_id": "13917",
+    "description": "חטיף צ'יפס/אפרופו/מיקס ביסלי/במבה-3ב13",
+    "unit_price": 4.33,
+    "buy_qty": 3.0,
+    "members_only": false,
+    "club": "0",
+    "ends": "2027-01-01 00:00:00",
+    "conditions": []
+   },
+   "members_offer": null,
+   "history": {
+    "is_deal": false,
+    "days": 1,
+    "median": null,
+    "pct_below": null,
+    "reason": "needs 14 days of history"
+   },
+   "nearby": {
+    "is_deal": false,
+    "cheapest_other": {
+     "chain": "victory",
+     "store_id": "97",
+     "store": "ויקטורי אונליין",
+     "price": 3.33
+    },
+    "stores_compared": 5,
+    "pct_below": -30.0
+   },
+   "vs_average": {
+    "average_other": 3.75,
+    "stores_compared": 5,
+    "pct_below": -15.5
+   },
+   "is_notable_deal": false,
+   "possible_code_collision": false
+  },
+  {
+   "chain": "super-bareket",
+   "store_id": "65",
+   "store": "ברקת שכונתי גבעת שמואל סיטי (בן גוריון 11)",
+   "item_code": "7290100687109",
+   "gtin": "07290100687109",
+   "name": "במבה במילוי קרם נוגט 60 גרם",
+   "regular_price": 5.9,
+   "effective_price": 4.33,
+   "is_weighted": false,
+   "unit_price": {
+    "price": 7.22,
+    "per": "100 גרם"
+   },
+   "offer": {
+    "promotion_id": "13917",
+    "description": "חטיף צ'יפס/אפרופו/מיקס ביסלי/במבה-3ב13",
+    "unit_price": 4.33,
+    "buy_qty": 3.0,
+    "members_only": false,
+    "club": "0",
+    "ends": "2027-01-01 00:00:00",
+    "conditions": []
+   },
+   "members_offer": null,
+   "history": {
+    "is_deal": false,
+    "days": 1,
+    "median": null,
+    "pct_below": null,
+    "reason": "needs 14 days of history"
+   },
+   "nearby": {
+    "is_deal": false,
+    "cheapest_other": {
+     "chain": "victory",
+     "store_id": "97",
+     "store": "ויקטורי אונליין",
+     "price": 3.33
+    },
+    "stores_compared": 5,
+    "pct_below": -30.0
+   },
+   "vs_average": {
+    "average_other": 3.75,
+    "stores_compared": 5,
+    "pct_below": -15.5
+   },
+   "is_notable_deal": false,
+   "possible_code_collision": false
+  },
+  {
+   "chain": "shufersal",
+   "store_id": "645",
+   "store": "BE גבעת שמואל (ניו פארם)",
+   "item_code": "7290100687109",
+   "gtin": "07290100687109",
+   "name": "במבה נוגט 60 גרם",
+   "regular_price": 7.1,
+   "effective_price": 4.33,
+   "is_weighted": false,
+   "unit_price": {
+    "price": 7.22,
+    "per": "100 גרם"
+   },
+   "offer": {
+    "promotion_id": "4711158",
+    "description": "בי 3ב13 ציפס/ביסלי/במבה/דובונים/אפרופ",
+    "unit_price": 4.33,
+    "buy_qty": 3.0,
+    "members_only": false,
+    "club": "0 - כלל הלקוחות",
+    "ends": "2027-01-04 02:59:00",
+    "conditions": []
+   },
+   "members_offer": null,
+   "history": {
+    "is_deal": false,
+    "days": 1,
+    "median": null,
+    "pct_below": null,
+    "reason": "needs 14 days of history"
+   },
+   "nearby": {
+    "is_deal": false,
+    "cheapest_other": {
+     "chain": "victory",
+     "store_id": "97",
+     "store": "ויקטורי אונליין",
+     "price": 3.33
+    },
+    "stores_compared": 6,
+    "pct_below": -30.0
+   },
+   "vs_average": {
+    "average_other": 3.85,
+    "stores_compared": 6,
+    "pct_below": -12.6
+   },
+   "is_notable_deal": false,
+   "possible_code_collision": false
+  }
+ ],
+ "not_carried_at": [
+  {
+   "chain": "super-pharm",
+   "store_id": "247",
+   "store": "סופר-פארם גבעת שמואל (מנחם בגין 23)"
+  }
+ ],
+ "stale_stores": [],
+ "note": null,
+ "as_of": {
+  "fresh-market/47": "2026-12-23 05:00:02",
+  "mahsanei-hashuk/83": "2026-12-23 04:23:13",
+  "rami-levy/34": "2026-12-23 00:10:02",
+  "shufersal/645": "2026-12-23 03:00:00",
+  "super-bareket/65": "2026-12-23 04:10:06",
+  "super-bareket/9": "2026-12-23 04:10:06",
+  "super-pharm/247": "2026-12-23 07:07:57",
+  "victory/97": "2026-12-23 05:17:44"
+ }
+}

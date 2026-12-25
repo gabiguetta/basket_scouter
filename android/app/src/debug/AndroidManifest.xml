@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: lets the PC put text (e.g. Hebrew) on the clipboard for UI tests.
+     `adb input text` can only type ASCII. Guarded by DUMP, which only adb's shell holds. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <receiver
+            android:name=".debug.ClipboardReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.salesfinder.app.debug.SET_CLIPBOARD" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,13 @@
+.venv/
+/data/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# built apps and local settings
+*.apk
+local.properties
+.gradle/
+build/
+.kotlin/
+.idea/

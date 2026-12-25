@@ -1,0 +1,533 @@
+{
+ "price_index": {
+  "min_stores": 2,
+  "stores": [
+   {
+    "chain": "rami-levy",
+    "store_id": "34",
+    "store": "רמי לוי פתח תקווה (הסיבים 37)",
+    "index": 89.9,
+    "products": 6422
+   },
+   {
+    "chain": "fresh-market",
+    "store_id": "47",
+    "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+    "index": 109.3,
+    "products": 6422
+   }
+  ]
+ },
+ "stores": [
+  {
+   "chain": "fresh-market",
+   "store_id": "47",
+   "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+   "deals": [
+    {
+     "chain": "fresh-market",
+     "store_id": "47",
+     "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+     "item_code": "7290119376308",
+     "gtin": "07290119376308",
+     "name": "שוקולית מאגדת מנות א",
+     "regular_price": 15.9,
+     "effective_price": 10.0,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 4.63,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "0001243986",
+      "description": "שוקולית מנות אישיות ב10",
+      "unit_price": 10.0,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-31 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 1,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "rami-levy",
+       "store_id": "34",
+       "store": "רמי לוי פתח תקווה (הסיבים 37)",
+       "price": 16.9
+      },
+      "stores_compared": 1,
+      "pct_below": 40.8
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "savings_pct": 40.8
+    },
+    {
+     "chain": "fresh-market",
+     "store_id": "47",
+     "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+     "item_code": "7290119385102",
+     "gtin": "07290119385102",
+     "name": "שוקולית קרקס מאגדת מ",
+     "regular_price": 15.9,
+     "effective_price": 10.0,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 4.63,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "0001243986",
+      "description": "שוקולית מנות אישיות ב10",
+      "unit_price": 10.0,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-31 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 1,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "rami-levy",
+       "store_id": "34",
+       "store": "רמי לוי פתח תקווה (הסיבים 37)",
+       "price": 16.9
+      },
+      "stores_compared": 1,
+      "pct_below": 40.8
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "savings_pct": 40.8
+    },
+    {
+     "chain": "fresh-market",
+     "store_id": "47",
+     "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+     "item_code": "8711000371176",
+     "gtin": "08711000371176",
+     "name": "גקובס קפסולות קפה אס",
+     "regular_price": 17.9,
+     "effective_price": 11.0,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 21.15,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "0001245007",
+      "description": "קפסולות קפה ג ייקובס 5 ב55",
+      "unit_price": 11.0,
+      "buy_qty": 5.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 1,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "rami-levy",
+       "store_id": "34",
+       "store": "רמי לוי פתח תקווה (הסיבים 37)",
+       "price": 17.9
+      },
+      "stores_compared": 1,
+      "pct_below": 38.5
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "savings_pct": 38.5
+    },
+    {
+     "chain": "fresh-market",
+     "store_id": "47",
+     "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+     "item_code": "7290122590715",
+     "gtin": "07290122590715",
+     "name": "שקד בציפוי שוקולד לב",
+     "regular_price": 14.9,
+     "effective_price": 10.0,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 10.0,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "0001243241",
+      "description": "פקאן/ שקד/ חמוציות בציפוי שוקולד 2 ב20",
+      "unit_price": 10.0,
+      "buy_qty": 2.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 1,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "rami-levy",
+       "store_id": "34",
+       "store": "רמי לוי פתח תקווה (הסיבים 37)",
+       "price": 14.9
+      },
+      "stores_compared": 1,
+      "pct_below": 32.9
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "savings_pct": 32.9
+    },
+    {
+     "chain": "fresh-market",
+     "store_id": "47",
+     "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+     "item_code": "7290122590722",
+     "gtin": "07290122590722",
+     "name": "חמוציות בציפוי שוקול",
+     "regular_price": 14.9,
+     "effective_price": 10.0,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 10.0,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "0001243241",
+      "description": "פקאן/ שקד/ חמוציות בציפוי שוקולד 2 ב20",
+      "unit_price": 10.0,
+      "buy_qty": 2.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 1,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "rami-levy",
+       "store_id": "34",
+       "store": "רמי לוי פתח תקווה (הסיבים 37)",
+       "price": 14.9
+      },
+      "stores_compared": 1,
+      "pct_below": 32.9
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "savings_pct": 32.9
+    }
+   ],
+   "best_value": []
+  },
+  {
+   "chain": "rami-levy",
+   "store_id": "34",
+   "store": "רמי לוי פתח תקווה (הסיבים 37)",
+   "deals": [
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290000288048",
+     "gtin": "07290000288048",
+     "name": "מרסס גאוול לבנדר 1 ל",
+     "regular_price": 16.9,
+     "effective_price": 4.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 0.49,
+      "per": "100 מ\"ל"
+     },
+     "offer": {
+      "promotion_id": "0001433607",
+      "description": "מרססים גאוול 1 ליטר ב4.90 מו2",
+      "unit_price": 4.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": [
+       "מוגבל ל-2"
+      ]
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 1,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "fresh-market",
+       "store_id": "47",
+       "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+       "price": 17.5
+      },
+      "stores_compared": 1,
+      "pct_below": 72.0
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "savings_pct": 72.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290000289069",
+     "gtin": "07290000289069",
+     "name": "קצף לניקוי כללי בריח",
+     "regular_price": 16.9,
+     "effective_price": 4.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 0.49,
+      "per": "100 מ\"ל"
+     },
+     "offer": {
+      "promotion_id": "0001433607",
+      "description": "מרססים גאוול 1 ליטר ב4.90 מו2",
+      "unit_price": 4.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": [
+       "מוגבל ל-2"
+      ]
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 1,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "fresh-market",
+       "store_id": "47",
+       "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+       "price": 17.5
+      },
+      "stores_compared": 1,
+      "pct_below": 72.0
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "savings_pct": 72.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "8710847908446",
+     "gtin": "08710847908446",
+     "name": "אקס ספריי AP בלאק 15",
+     "regular_price": 17.9,
+     "effective_price": 4.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 3.27,
+      "per": "100 מ\"ל"
+     },
+     "offer": {
+      "promotion_id": "0001430647",
+      "description": "דאו ספריי אקס ב4.90 מעל 75 מו3",
+      "unit_price": 4.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": [
+       "בקנייה מעל 75 ש\"ח",
+       "מוגבל ל-3"
+      ]
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 1,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "fresh-market",
+       "store_id": "47",
+       "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+       "price": 17.0
+      },
+      "stores_compared": 1,
+      "pct_below": 71.2
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "savings_pct": 71.2
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "8717163647301",
+     "gtin": "08717163647301",
+     "name": "אקס ספריי AP גולד 15",
+     "regular_price": 17.9,
+     "effective_price": 4.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 3.27,
+      "per": "100 מ\"ל"
+     },
+     "offer": {
+      "promotion_id": "0001430647",
+      "description": "דאו ספריי אקס ב4.90 מעל 75 מו3",
+      "unit_price": 4.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": [
+       "בקנייה מעל 75 ש\"ח",
+       "מוגבל ל-3"
+      ]
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 1,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "fresh-market",
+       "store_id": "47",
+       "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+       "price": 17.0
+      },
+      "stores_compared": 1,
+      "pct_below": 71.2
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "savings_pct": 71.2
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "8720181057946",
+     "gtin": "08720181057946",
+     "name": "אקס ספרי AP אפולו 15",
+     "regular_price": 17.9,
+     "effective_price": 4.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 3.27,
+      "per": "100 מ\"ל"
+     },
+     "offer": {
+      "promotion_id": "0001430647",
+      "description": "דאו ספריי אקס ב4.90 מעל 75 מו3",
+      "unit_price": 4.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": [
+       "בקנייה מעל 75 ש\"ח",
+       "מוגבל ל-3"
+      ]
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 1,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "fresh-market",
+       "store_id": "47",
+       "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+       "price": 17.0
+      },
+      "stores_compared": 1,
+      "pct_below": 71.2
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "savings_pct": 71.2
+    }
+   ],
+   "best_value": []
+  }
+ ],
+ "stale_stores": []
+}

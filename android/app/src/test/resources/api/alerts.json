@@ -1,0 +1,1709 @@
+{
+ "personal": true,
+ "products": 68,
+ "stores": [
+  {
+   "chain": "super-bareket",
+   "store_id": "9",
+   "store": "סופר ברקת גבעת שמואל (הזיתים 96)",
+   "alerts": [
+    {
+     "chain": "super-bareket",
+     "store_id": "9",
+     "store": "סופר ברקת גבעת שמואל (הזיתים 96)",
+     "item_code": "7290000195537",
+     "gtin": "07290000195537",
+     "name": "מגבונים האגיס ללא בישום רביעיה",
+     "regular_price": 21.9,
+     "effective_price": 14.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 3.73,
+      "per": "יחידה"
+     },
+     "offer": {
+      "promotion_id": "4452",
+      "description": "מגבוני האגיס רביעייה-ב14.90",
+      "unit_price": 14.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-01 00:00:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "rami-levy",
+       "store_id": "34",
+       "store": "רמי לוי פתח תקווה (הסיבים 37)",
+       "price": 16.9
+      },
+      "stores_compared": 6,
+      "pct_below": 11.8
+     },
+     "vs_average": {
+      "average_other": 20.92,
+      "stores_compared": 6,
+      "pct_below": 28.8
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "baby",
+     "product": "07290000195537",
+     "your_name": "מגב.האגיס ללא בישום 4*56",
+     "times_bought": 0,
+     "watched": true,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 2.0
+    }
+   ]
+  },
+  {
+   "chain": "fresh-market",
+   "store_id": "47",
+   "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+   "alerts": [
+    {
+     "chain": "fresh-market",
+     "store_id": "47",
+     "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+     "item_code": "7290014462342",
+     "gtin": "07290014462342",
+     "name": "אבוקדו האס בשל",
+     "regular_price": 10.9,
+     "effective_price": 6.45,
+     "is_weighted": false,
+     "unit_price": null,
+     "offer": {
+      "promotion_id": "0001246907",
+      "description": "אבוקדו בשל ארוז 2ב12.90",
+      "unit_price": 6.45,
+      "buy_qty": 2.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2026-12-26 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "victory",
+       "store_id": "97",
+       "store": "ויקטורי אונליין",
+       "price": 9.9
+      },
+      "stores_compared": 1,
+      "pct_below": 34.8
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "produce",
+     "product": "07290014462342",
+     "your_name": "אבוקדו האס בשל",
+     "times_bought": 1,
+     "watched": false,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 3.45
+    },
+    {
+     "chain": "fresh-market",
+     "store_id": "47",
+     "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+     "item_code": "7290103704155",
+     "gtin": "07290103704155",
+     "name": "מגבות טאצ 6 מהדורת",
+     "regular_price": 13.9,
+     "effective_price": 9.0,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 1.5,
+      "per": "יחידה"
+     },
+     "offer": {
+      "promotion_id": "0001242986",
+      "description": "מגבות אולטרה פרש 2 ב18",
+      "unit_price": 9.0,
+      "buy_qty": 2.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "victory",
+       "store_id": "97",
+       "store": "ויקטורי אונליין",
+       "price": 11.0
+      },
+      "stores_compared": 2,
+      "pct_below": 18.2
+     },
+     "vs_average": {
+      "average_other": 11.5,
+      "stores_compared": 2,
+      "pct_below": 21.7
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "other",
+     "product": "07290103704155",
+     "your_name": "מגבות נייר שישייה",
+     "times_bought": 1,
+     "watched": false,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 2.0
+    },
+    {
+     "chain": "fresh-market",
+     "store_id": "47",
+     "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+     "item_code": "7290014095861",
+     "gtin": "07290014095861",
+     "name": "שיבולת שועל דקה 400",
+     "regular_price": 7.9,
+     "effective_price": 5.0,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 1.25,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "0001242695",
+      "description": "שיבולת שועל דקה/עבה שקדיה 2 ב-10",
+      "unit_price": 5.0,
+      "buy_qty": 2.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "rami-levy",
+       "store_id": "34",
+       "store": "רמי לוי פתח תקווה (הסיבים 37)",
+       "price": 5.8
+      },
+      "stores_compared": 4,
+      "pct_below": 13.8
+     },
+     "vs_average": {
+      "average_other": 6.62,
+      "stores_compared": 4,
+      "pct_below": 24.5
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "pantry",
+     "product": "07290014095861",
+     "your_name": "שבולת שועל דקה 400 גרם",
+     "times_bought": 1,
+     "watched": false,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 0.8
+    },
+    {
+     "chain": "fresh-market",
+     "store_id": "47",
+     "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+     "item_code": "999914",
+     "gtin": null,
+     "name": "גזר ארוז",
+     "regular_price": 5.9,
+     "effective_price": 3.9,
+     "is_weighted": true,
+     "unit_price": {
+      "price": 0.39,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "0001246900",
+      "description": "גזר ארוז ב3.90",
+      "unit_price": 3.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2026-12-26 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "rami-levy",
+       "store_id": "34",
+       "store": "רמי לוי פתח תקווה (הסיבים 37)",
+       "price": 4.5
+      },
+      "stores_compared": 4,
+      "pct_below": 13.3
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "produce",
+     "product": "super-bareket:85",
+     "your_name": "גזר ארוז",
+     "times_bought": 1,
+     "watched": false,
+     "match": "family",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 0.6
+    }
+   ]
+  },
+  {
+   "chain": "super-pharm",
+   "store_id": "247",
+   "store": "סופר-פארם גבעת שמואל (מנחם בגין 23)",
+   "alerts": []
+  },
+  {
+   "chain": "mahsanei-hashuk",
+   "store_id": "83",
+   "store": "מחסני השוק גבעת שמואל (דוד בן גוריון 18)",
+   "alerts": [
+    {
+     "chain": "mahsanei-hashuk",
+     "store_id": "83",
+     "store": "מחסני השוק גבעת שמואל (דוד בן גוריון 18)",
+     "item_code": "530",
+     "gtin": null,
+     "name": "בננה",
+     "regular_price": 8.9,
+     "effective_price": 7.9,
+     "is_weighted": true,
+     "unit_price": {
+      "price": 0.79,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "409109",
+      "description": "*בננה ב7.90ש עד3ק",
+      "unit_price": 7.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2026-12-24 00:00:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "rami-levy",
+       "store_id": "34",
+       "store": "רמי לוי פתח תקווה (הסיבים 37)",
+       "price": 8.9
+      },
+      "stores_compared": 4,
+      "pct_below": 11.2
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "produce",
+     "product": "victory:2009",
+     "your_name": "בננות ישראל",
+     "times_bought": 1,
+     "watched": false,
+     "match": "family",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 1.0
+    },
+    {
+     "chain": "mahsanei-hashuk",
+     "store_id": "83",
+     "store": "מחסני השוק גבעת שמואל (דוד בן גוריון 18)",
+     "item_code": "1524",
+     "gtin": null,
+     "name": "בצל ירוק מהדרין",
+     "regular_price": 4.9,
+     "effective_price": 4.9,
+     "is_weighted": false,
+     "unit_price": null,
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "fresh-market",
+       "store_id": "47",
+       "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+       "price": 5.9
+      },
+      "stores_compared": 3,
+      "pct_below": 16.9
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "produce",
+     "product": "07290010051335",
+     "your_name": "בצל ירוק",
+     "times_bought": 1,
+     "watched": false,
+     "match": "family",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 1.0
+    }
+   ]
+  },
+  {
+   "chain": "shufersal",
+   "store_id": "645",
+   "store": "BE גבעת שמואל (ניו פארם)",
+   "alerts": []
+  },
+  {
+   "chain": "victory",
+   "store_id": "97",
+   "store": "ויקטורי אונליין",
+   "alerts": [
+    {
+     "chain": "victory",
+     "store_id": "97",
+     "store": "ויקטורי אונליין",
+     "item_code": "7290110328887",
+     "gtin": "07290110328887",
+     "name": "חלב 3% מהדרין בקבוק",
+     "regular_price": 6.41,
+     "effective_price": 6.41,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 0.64,
+      "per": "100 מ\"ל"
+     },
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "rami-levy",
+       "store_id": "34",
+       "store": "רמי לוי פתח תקווה (הסיבים 37)",
+       "price": 7.2
+      },
+      "stores_compared": 4,
+      "pct_below": 11.0
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "dairy",
+     "product": "07290004131074",
+     "your_name": "חלב בקרטון 3% שומן 1 ל' פיקוח",
+     "times_bought": 2,
+     "watched": true,
+     "match": "family",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 0.79
+    },
+    {
+     "chain": "victory",
+     "store_id": "97",
+     "store": "ויקטורי אונליין",
+     "item_code": "7290001548400",
+     "gtin": "07290001548400",
+     "name": "סלט חומוס זהב מונטה קרלו 250 גרם",
+     "regular_price": 15.9,
+     "effective_price": 12.95,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 5.18,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "503209",
+      "description": "2ב25.90סלטים מונטה קרלו 250 גר'",
+      "unit_price": 12.95,
+      "buy_qty": 2.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "fresh-market",
+       "store_id": "47",
+       "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+       "price": 15.9
+      },
+      "stores_compared": 1,
+      "pct_below": 18.6
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "pantry",
+     "product": "07290001548400",
+     "your_name": "סלט חומוס זהב מונטה",
+     "times_bought": 1,
+     "watched": false,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 2.95
+    }
+   ]
+  },
+  {
+   "chain": "rami-levy",
+   "store_id": "34",
+   "store": "רמי לוי פתח תקווה (הסיבים 37)",
+   "alerts": [
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290000000104",
+     "gtin": null,
+     "name": "פלפל אדום",
+     "regular_price": 7.9,
+     "effective_price": 5.9,
+     "is_weighted": true,
+     "unit_price": {
+      "price": 0.59,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "0001384618",
+      "description": "פלפל אדום ב5.9 מוגבל ל3",
+      "unit_price": 5.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2026-12-26 23:59:00",
+      "conditions": [
+       "מוגבל ל-3"
+      ]
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "fresh-market",
+       "store_id": "47",
+       "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+       "price": 8.9
+      },
+      "stores_compared": 3,
+      "pct_below": 33.7
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "produce",
+     "product": "super-bareket:285",
+     "your_name": "פלפל אדום",
+     "times_bought": 2,
+     "watched": false,
+     "match": "approximate",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 3.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290002684176",
+     "gtin": "07290002684176",
+     "name": "כרעיים עוף טרי כשר",
+     "regular_price": 24.9,
+     "effective_price": 24.9,
+     "is_weighted": true,
+     "unit_price": {
+      "price": 2.49,
+      "per": "100 גרם"
+     },
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "victory",
+       "store_id": "97",
+       "store": "ויקטורי אונליין",
+       "price": 35.9
+      },
+      "stores_compared": 2,
+      "pct_below": 30.6
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "meat",
+     "product": "victory:4194543",
+     "your_name": "מחפוד כרעיים עוף טרי ארוז",
+     "times_bought": 1,
+     "watched": false,
+     "match": "approximate",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 11.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290019462545",
+     "gtin": "07290019462545",
+     "name": "פטריות שימאגי חומות",
+     "regular_price": 11.9,
+     "effective_price": 6.0,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 6.0,
+      "per": "יחידה"
+     },
+     "offer": {
+      "promotion_id": "0001435015",
+      "description": "פטריות שימגי 150 גרם  מרינה 2ב12",
+      "unit_price": 6.0,
+      "buy_qty": 2.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2026-12-31 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "victory",
+       "store_id": "97",
+       "store": "ויקטורי אונליין",
+       "price": 14.9
+      },
+      "stores_compared": 1,
+      "pct_below": 59.7
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "produce",
+     "product": "07290019462545",
+     "your_name": "פטריות שימגי חומות טרי 150 גר`",
+     "times_bought": 1,
+     "watched": false,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 8.9
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290111346811",
+     "gtin": "07290111346811",
+     "name": "נייר טואלט לילי טריו",
+     "regular_price": 39.9,
+     "effective_price": 39.9,
+     "is_weighted": false,
+     "unit_price": null,
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "super-bareket",
+       "store_id": "9",
+       "store": "סופר ברקת גבעת שמואל (הזיתים 96)",
+       "price": 44.9
+      },
+      "stores_compared": 6,
+      "pct_below": 11.1
+     },
+     "vs_average": {
+      "average_other": 47.25,
+      "stores_compared": 6,
+      "pct_below": 15.6
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "cleaning",
+     "product": "07290111346811",
+     "your_name": "לילי נ.טואלט אקסקלוסיב32",
+     "times_bought": 1,
+     "watched": false,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 5.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290122182057",
+     "gtin": "07290122182057",
+     "name": "סלרי אמריקאי רמי לוי",
+     "regular_price": 5.9,
+     "effective_price": 5.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 5.9,
+      "per": "יחידה"
+     },
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "super-bareket",
+       "store_id": "9",
+       "store": "סופר ברקת גבעת שמואל (הזיתים 96)",
+       "price": 7.9
+      },
+      "stores_compared": 1,
+      "pct_below": 25.3
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "produce",
+     "product": "07290101500551",
+     "your_name": "סלרי אמריקאי",
+     "times_bought": 1,
+     "watched": false,
+     "match": "family",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 2.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290000000149",
+     "gtin": null,
+     "name": "תפוח עץ חרמון",
+     "regular_price": 10.9,
+     "effective_price": 10.9,
+     "is_weighted": true,
+     "unit_price": {
+      "price": 1.09,
+      "per": "100 גרם"
+     },
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "super-bareket",
+       "store_id": "9",
+       "store": "סופר ברקת גבעת שמואל (הזיתים 96)",
+       "price": 12.9
+      },
+      "stores_compared": 1,
+      "pct_below": 15.5
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "produce",
+     "product": "super-bareket:492",
+     "your_name": "ת.עץ חרמון",
+     "times_bought": 1,
+     "watched": false,
+     "match": "approximate",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 2.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290000040974",
+     "gtin": "07290000040974",
+     "name": "חלב טרי דל לקטוז 2%",
+     "regular_price": 7.2,
+     "effective_price": 7.2,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 0.72,
+      "per": "100 מ\"ל"
+     },
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "super-bareket",
+       "store_id": "9",
+       "store": "סופר ברקת גבעת שמואל (הזיתים 96)",
+       "price": 8.9
+      },
+      "stores_compared": 3,
+      "pct_below": 19.1
+     },
+     "vs_average": {
+      "average_other": 8.97,
+      "stores_compared": 3,
+      "pct_below": 19.7
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "dairy",
+     "product": "07290000040974",
+     "your_name": "חלב טרי 2% דל לקטוז 1 ליטר",
+     "times_bought": 1,
+     "watched": false,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 1.7
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290000000117",
+     "gtin": null,
+     "name": "לימון",
+     "regular_price": 7.8,
+     "effective_price": 7.8,
+     "is_weighted": true,
+     "unit_price": {
+      "price": 0.78,
+      "per": "100 גרם"
+     },
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "fresh-market",
+       "store_id": "47",
+       "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+       "price": 8.9
+      },
+      "stores_compared": 4,
+      "pct_below": 12.4
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "produce",
+     "product": "victory:2027",
+     "your_name": "לימון ישראל",
+     "times_bought": 1,
+     "watched": false,
+     "match": "approximate",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 1.1
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290000000100",
+     "gtin": null,
+     "name": "עגבניה",
+     "regular_price": 7.9,
+     "effective_price": 7.9,
+     "is_weighted": true,
+     "unit_price": {
+      "price": 0.79,
+      "per": "100 גרם"
+     },
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "mahsanei-hashuk",
+       "store_id": "83",
+       "store": "מחסני השוק גבעת שמואל (דוד בן גוריון 18)",
+       "price": 8.9
+      },
+      "stores_compared": 4,
+      "pct_below": 11.2
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "produce",
+     "product": "super-bareket:215",
+     "your_name": "עגבניות",
+     "times_bought": 1,
+     "watched": false,
+     "match": "family",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 1.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290000000111",
+     "gtin": null,
+     "name": "תפוח אדמה לבן ארוז",
+     "regular_price": 5.7,
+     "effective_price": 4.9,
+     "is_weighted": true,
+     "unit_price": {
+      "price": 0.49,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "0001385964",
+      "description": "תפוח אדמה לבן ארוז ב4.9 מוגבל ל5",
+      "unit_price": 4.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2026-12-26 23:59:00",
+      "conditions": [
+       "מוגבל ל-5"
+      ]
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "mahsanei-hashuk",
+       "store_id": "83",
+       "store": "מחסני השוק גבעת שמואל (דוד בן גוריון 18)",
+       "price": 5.9
+      },
+      "stores_compared": 4,
+      "pct_below": 16.9
+     },
+     "vs_average": null,
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "dairy",
+     "product": "victory:2058",
+     "your_name": "תפוא לבן ישראל",
+     "times_bought": 1,
+     "watched": false,
+     "match": "family",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 1.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "72963753",
+     "gtin": "00000072963753",
+     "name": "שמנת אורגינל של פעם",
+     "regular_price": 4.5,
+     "effective_price": 4.5,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 2.25,
+      "per": "100 מ\"ל"
+     },
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "super-bareket",
+       "store_id": "9",
+       "store": "סופר ברקת גבעת שמואל (הזיתים 96)",
+       "price": 5.4
+      },
+      "stores_compared": 4,
+      "pct_below": 16.7
+     },
+     "vs_average": {
+      "average_other": 5.58,
+      "stores_compared": 4,
+      "pct_below": 19.3
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "dairy",
+     "product": "00000072963753",
+     "your_name": "שמנת של פעם חמוצה27% 200 גרם",
+     "times_bought": 1,
+     "watched": false,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 0.9
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290112006462",
+     "gtin": "07290112006462",
+     "name": "פיניש קפסולות אולטימ",
+     "regular_price": 39.9,
+     "effective_price": 27.9,
+     "is_weighted": false,
+     "unit_price": null,
+     "offer": {
+      "promotion_id": "0001432569",
+      "description": "פיניש אולטימייט פלוס 28יח ב27.90",
+      "unit_price": 27.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "super-pharm",
+       "store_id": "247",
+       "store": "סופר-פארם גבעת שמואל (מנחם בגין 23)",
+       "price": 39.9
+      },
+      "stores_compared": 3,
+      "pct_below": 30.1
+     },
+     "vs_average": {
+      "average_other": 42.57,
+      "stores_compared": 3,
+      "pct_below": 34.5
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "cleaning",
+     "product": "07290112006462",
+     "your_name": "קפסולות למדיח 28 יחידות",
+     "times_bought": 0,
+     "watched": true,
+     "match": "exact",
+     "reasons": [
+      "deal",
+      "stock_up"
+     ],
+     "stock_up": {
+      "off_pct": 30.1,
+      "normal": 39.9,
+      "ends": "2027-01-02 23:59:00",
+      "buy_qty": 1.0
+     },
+     "saving": 12.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "8700216891103",
+     "gtin": "08700216891103",
+     "name": "חיתולי פמפרס פרימיום",
+     "regular_price": 34.5,
+     "effective_price": 21.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 0.91,
+      "per": "יחידה"
+     },
+     "offer": {
+      "promotion_id": "0001431012",
+      "description": "פמפרס פרמיום ב21.90 מעל 75 מו3",
+      "unit_price": 21.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": [
+       "בקנייה מעל 75 ש\"ח",
+       "מוגבל ל-3"
+      ]
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "mahsanei-hashuk",
+       "store_id": "83",
+       "store": "מחסני השוק גבעת שמואל (דוד בן גוריון 18)",
+       "price": 30.0
+      },
+      "stores_compared": 6,
+      "pct_below": 27.0
+     },
+     "vs_average": {
+      "average_other": 35.23,
+      "stores_compared": 6,
+      "pct_below": 37.8
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "baby",
+     "product": "08700216891103",
+     "your_name": "פמפרס פרימיום מידה5 24יח",
+     "times_bought": 0,
+     "watched": true,
+     "match": "exact",
+     "reasons": [
+      "deal",
+      "stock_up"
+     ],
+     "stock_up": {
+      "off_pct": 36.5,
+      "normal": 34.5,
+      "ends": "2027-01-02 23:59:00",
+      "buy_qty": 1.0
+     },
+     "saving": 8.1
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290018940921",
+     "gtin": "07290018940921",
+     "name": "מיץ ענבים אדום 100%",
+     "regular_price": 13.9,
+     "effective_price": 8.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 8.9,
+      "per": "יחידה"
+     },
+     "offer": {
+      "promotion_id": "0001422642",
+      "description": "מיץ ענבים 100% רמי לוי ב8.90 כולל",
+      "unit_price": 8.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": null,
+     "vs_average": null,
+     "is_notable_deal": false,
+     "possible_code_collision": false,
+     "category": "drinks",
+     "product": "07290018940921",
+     "your_name": "מיץ ענבים אדום 100%",
+     "times_bought": 0,
+     "watched": true,
+     "match": "exact",
+     "reasons": [
+      "stock_up"
+     ],
+     "stock_up": {
+      "off_pct": 36.0,
+      "normal": 13.9,
+      "ends": "2027-01-02 23:59:00",
+      "buy_qty": 1.0
+     },
+     "saving": 5.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "8700216418416",
+     "gtin": "08700216418416",
+     "name": "הד&שולדרס שמפו מן אק",
+     "regular_price": 21.9,
+     "effective_price": 17.5,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 2.8,
+      "per": "100 מ\"ל"
+     },
+     "offer": {
+      "promotion_id": "0001421183",
+      "description": "שמפו הד אנד שולדרס 625 מ ל 2ב35",
+      "unit_price": 17.5,
+      "buy_qty": 2.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "victory",
+       "store_id": "97",
+       "store": "ויקטורי אונליין",
+       "price": 21.0
+      },
+      "stores_compared": 5,
+      "pct_below": 16.7
+     },
+     "vs_average": {
+      "average_other": 24.14,
+      "stores_compared": 5,
+      "pct_below": 27.5
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "hygiene",
+     "product": "08700216418416",
+     "your_name": "הד אנד שולדרס אולטרה 625 מ\"ל",
+     "times_bought": 0,
+     "watched": true,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 3.5
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290112495143",
+     "gtin": "07290112495143",
+     "name": "נשנושים קרקר קוקטייל",
+     "regular_price": 12.9,
+     "effective_price": 10.0,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 3.33,
+      "per": "100 גרם"
+     },
+     "offer": {
+      "promotion_id": "0001430724",
+      "description": "נשנושים בייגל בייגל200-350 גרם 2ב20",
+      "unit_price": 10.0,
+      "buy_qty": 2.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "fresh-market",
+       "store_id": "47",
+       "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+       "price": 13.0
+      },
+      "stores_compared": 4,
+      "pct_below": 23.1
+     },
+     "vs_average": {
+      "average_other": 13.95,
+      "stores_compared": 4,
+      "pct_below": 28.3
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "snacks",
+     "product": "07290112495143",
+     "your_name": "נשנושים קוקטייל מלוח300ג",
+     "times_bought": 0,
+     "watched": true,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 3.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290000292915",
+     "gtin": "07290000292915",
+     "name": "תרסיס לניקוי כללי רס",
+     "regular_price": 9.9,
+     "effective_price": 9.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 1.32,
+      "per": "100 מ\"ל"
+     },
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "victory",
+       "store_id": "97",
+       "store": "ויקטורי אונליין",
+       "price": 12.5
+      },
+      "stores_compared": 3,
+      "pct_below": 20.8
+     },
+     "vs_average": {
+      "average_other": 14.43,
+      "stores_compared": 3,
+      "pct_below": 31.4
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "cleaning",
+     "product": "07290000292915",
+     "your_name": "סנו רסס ונגב מרסס 750מ\"ל",
+     "times_bought": 0,
+     "watched": true,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 2.6
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290012116025",
+     "gtin": "07290012116025",
+     "name": "שמפו פיות אל דמע כיף",
+     "regular_price": 10.9,
+     "effective_price": 7.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 1.05,
+      "per": "100 מ\"ל"
+     },
+     "offer": {
+      "promotion_id": "0001434745",
+      "description": "שמפו/מרכך/תחליב כיף 700 מ ל ב7.90",
+      "unit_price": 7.9,
+      "buy_qty": 1.0,
+      "members_only": false,
+      "club": "0",
+      "ends": "2027-01-02 23:59:00",
+      "conditions": []
+     },
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "fresh-market",
+       "store_id": "47",
+       "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+       "price": 9.9
+      },
+      "stores_compared": 3,
+      "pct_below": 20.2
+     },
+     "vs_average": {
+      "average_other": 11.13,
+      "stores_compared": 3,
+      "pct_below": 29.0
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "hygiene",
+     "product": "07290012116025",
+     "your_name": "כיף שמפו פיות 750 מל",
+     "times_bought": 0,
+     "watched": true,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 2.0
+    },
+    {
+     "chain": "rami-levy",
+     "store_id": "34",
+     "store": "רמי לוי פתח תקווה (הסיבים 37)",
+     "item_code": "7290116932033",
+     "gtin": "07290116932033",
+     "name": "חמאה תנובה 200 גרם מ",
+     "regular_price": 8.9,
+     "effective_price": 8.9,
+     "is_weighted": false,
+     "unit_price": {
+      "price": 4.45,
+      "per": "100 גרם"
+     },
+     "offer": null,
+     "members_offer": null,
+     "history": {
+      "is_deal": false,
+      "days": 2,
+      "median": null,
+      "pct_below": null,
+      "reason": "needs 14 days of history"
+     },
+     "nearby": {
+      "is_deal": true,
+      "cheapest_other": {
+       "chain": "victory",
+       "store_id": "97",
+       "store": "ויקטורי אונליין",
+       "price": 9.9
+      },
+      "stores_compared": 4,
+      "pct_below": 10.1
+     },
+     "vs_average": {
+      "average_other": 10.45,
+      "stores_compared": 4,
+      "pct_below": 14.8
+     },
+     "is_notable_deal": true,
+     "possible_code_collision": false,
+     "category": "dairy",
+     "product": "07290116932033",
+     "your_name": "חמאה 200 גרם תנובה מהדרין",
+     "times_bought": 0,
+     "watched": true,
+     "match": "exact",
+     "reasons": [
+      "deal"
+     ],
+     "stock_up": null,
+     "saving": 1.0
+    }
+   ]
+  }
+ ],
+ "stock_up": [
+  {
+   "product": "08700216891103",
+   "name": "פמפרס פרימיום מידה5 24יח",
+   "gtin": "08700216891103",
+   "item_code": "8700216891103",
+   "chain": "rami-levy",
+   "store_id": "34",
+   "store": "רמי לוי פתח תקווה (הסיבים 37)",
+   "price": 21.9,
+   "regular": 34.5,
+   "shelf": 34.5,
+   "offer": {
+    "promotion_id": "0001431012",
+    "description": "פמפרס פרמיום ב21.90 מעל 75 מו3",
+    "unit_price": 21.9,
+    "buy_qty": 1.0,
+    "members_only": false,
+    "club": "0",
+    "ends": "2027-01-02 23:59:00",
+    "conditions": [
+     "בקנייה מעל 75 ש\"ח",
+     "מוגבל ל-3"
+    ]
+   },
+   "category": "baby",
+   "off_pct": 36.5,
+   "normal": 34.5,
+   "ends": "2027-01-02 23:59:00",
+   "buy_qty": 1.0
+  },
+  {
+   "product": "07290112006462",
+   "name": "קפסולות למדיח 28 יחידות",
+   "gtin": "07290112006462",
+   "item_code": "7290112006462",
+   "chain": "rami-levy",
+   "store_id": "34",
+   "store": "רמי לוי פתח תקווה (הסיבים 37)",
+   "price": 27.9,
+   "regular": 39.9,
+   "shelf": 39.9,
+   "offer": {
+    "promotion_id": "0001432569",
+    "description": "פיניש אולטימייט פלוס 28יח ב27.90",
+    "unit_price": 27.9,
+    "buy_qty": 1.0,
+    "members_only": false,
+    "club": "0",
+    "ends": "2027-01-02 23:59:00",
+    "conditions": []
+   },
+   "category": "cleaning",
+   "off_pct": 30.1,
+   "normal": 39.9,
+   "ends": "2027-01-02 23:59:00",
+   "buy_qty": 1.0
+  },
+  {
+   "product": "07290018940921",
+   "name": "מיץ ענבים אדום 100%",
+   "gtin": "07290018940921",
+   "item_code": "7290018940921",
+   "chain": "rami-levy",
+   "store_id": "34",
+   "store": "רמי לוי פתח תקווה (הסיבים 37)",
+   "price": 8.9,
+   "regular": 13.9,
+   "shelf": 13.9,
+   "offer": {
+    "promotion_id": "0001422642",
+    "description": "מיץ ענבים 100% רמי לוי ב8.90 כולל",
+    "unit_price": 8.9,
+    "buy_qty": 1.0,
+    "members_only": false,
+    "club": "0",
+    "ends": "2027-01-02 23:59:00",
+    "conditions": []
+   },
+   "category": "drinks",
+   "off_pct": 36.0,
+   "normal": 13.9,
+   "ends": "2027-01-02 23:59:00",
+   "buy_qty": 1.0
+  }
+ ]
+}

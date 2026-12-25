@@ -1,0 +1,29 @@
+package com.salesfinder.app.data
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
+/**
+ * Phones in one household share receipts and products on the server (by the
+ * household's id); the store list lives on each phone, so it is synced here:
+ * pulled when the app comes to the front, pushed when the user changes it.
+ */
+object HouseholdSync {
+    var status by mutableStateOf<HouseholdStatus?>(null)
+
+    /** Pull: the household's store list wins over this phone's. */
+    suspend fun pull(api: Api, settings: Settings, favorites: Set<String>) {
+        val st = runCatching { api.household() }.getOrNull() ?: return
+        status = st
+        val shared = st.stores?.toSet()
+        if (st.inHousehold && shared != null && shared.isNotEmpty() && shared != favorites) settings.setFavorites(shared)
+    }
+
+    /** Push this phone's store list after the user changed it. */
+    suspend fun push(api: Api, favorites: Set<String>) {
+        val st = status ?: return
+        if (!st.inHousehold || favorites.isEmpty() || st.stores?.toSet() == favorites) return
+        runCatching { api.setHouseholdStores(favorites) }.getOrNull()?.let { status = it }
+    }
+}

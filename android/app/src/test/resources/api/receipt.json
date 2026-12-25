@@ -1,0 +1,737 @@
+{
+ "store": {
+  "chain": "super-bareket",
+  "store_id": "9",
+  "label": "סופר ברקת גבעת שמואל (הזיתים 96)"
+ },
+ "purchased_at": "2026-12-20 12:41:00",
+ "total": 94.32,
+ "items": [
+  {
+   "item_code": "7290004131074",
+   "name": "חלב בקרטון 3% שומן 1 ל' פיקוח",
+   "amount": 1.0,
+   "unit": "units",
+   "paid": 7.35
+  },
+  {
+   "item_code": "7290004033736",
+   "name": "לחם עננים סגנון בריוש500",
+   "amount": 1.0,
+   "unit": "units",
+   "paid": 15.9
+  },
+  {
+   "item_code": "7290014095861",
+   "name": "שבולת שועל דקה 400 גרם",
+   "amount": 1.0,
+   "unit": "units",
+   "paid": 5.9
+  },
+  {
+   "item_code": "7290000041452",
+   "name": "קוטג' מהדרין 9% 250 גרם",
+   "amount": 2.0,
+   "unit": "units",
+   "paid": 13.4
+  },
+  {
+   "item_code": "7290101500551",
+   "name": "סלרי אמריקאי",
+   "amount": 1.0,
+   "unit": "units",
+   "paid": 7.9
+  },
+  {
+   "item_code": "285",
+   "name": "פלפל אדום",
+   "amount": 1.07,
+   "unit": "kg",
+   "paid": 13.8
+  },
+  {
+   "item_code": "492",
+   "name": "ת.עץ חרמון",
+   "amount": 0.16,
+   "unit": "kg",
+   "paid": 2.06
+  },
+  {
+   "item_code": "155",
+   "name": "מלפפון",
+   "amount": 0.33,
+   "unit": "kg",
+   "paid": 3.27
+  },
+  {
+   "item_code": "85",
+   "name": "גזר ארוז",
+   "amount": 1.285,
+   "unit": "kg",
+   "paid": 10.15
+  },
+  {
+   "item_code": "215",
+   "name": "עגבניות",
+   "amount": 0.485,
+   "unit": "kg",
+   "paid": 4.8
+  },
+  {
+   "item_code": "6",
+   "name": "קישואים",
+   "amount": 0.65,
+   "unit": "kg",
+   "paid": 9.69
+  }
+ ],
+ "unrecognized_lines": [],
+ "comparisons": [
+  {
+   "chain": "rami-levy",
+   "store_id": "34",
+   "store": "רמי לוי פתח תקווה (הסיבים 37)",
+   "items_matched": 10,
+   "items_total": 11,
+   "paid_for_matched": 86.32,
+   "cost_there": 70.55,
+   "saving": 15.77,
+   "saving_pct": 18.3,
+   "biggest_gap": {
+    "name": "פלפל אדום",
+    "item_code": "285",
+    "amount": 1.07,
+    "unit": "kg",
+    "paid": 13.8,
+    "cost_there": 6.31,
+    "gap": 7.49,
+    "name_there": "פלפל אדום",
+    "match": "approximate",
+    "offer_there": "פלפל אדום ב5.9 מוגבל ל3"
+   },
+   "items": [
+    {
+     "name": "פלפל אדום",
+     "item_code": "285",
+     "amount": 1.07,
+     "unit": "kg",
+     "paid": 13.8,
+     "cost_there": 6.31,
+     "gap": 7.49,
+     "name_there": "פלפל אדום",
+     "match": "approximate",
+     "offer_there": "פלפל אדום ב5.9 מוגבל ל3"
+    },
+    {
+     "name": "גזר ארוז",
+     "item_code": "85",
+     "amount": 1.285,
+     "unit": "kg",
+     "paid": 10.15,
+     "cost_there": 5.78,
+     "gap": 4.37,
+     "name_there": "גזר ארוז",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "קישואים",
+     "item_code": "6",
+     "amount": 0.65,
+     "unit": "kg",
+     "paid": 9.69,
+     "cost_there": 6.44,
+     "gap": 3.25,
+     "name_there": "קישואים עגולים",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "קוטג' מהדרין 9% 250 גרם",
+     "item_code": "7290000041452",
+     "amount": 2.0,
+     "unit": "units",
+     "paid": 13.4,
+     "cost_there": 11.8,
+     "gap": 1.6,
+     "name_there": "קוטג' תנובה 9% שומן",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "מלפפון",
+     "item_code": "155",
+     "amount": 0.33,
+     "unit": "kg",
+     "paid": 3.27,
+     "cost_there": 2.94,
+     "gap": 0.33,
+     "name_there": "מלפפון",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "ת.עץ חרמון",
+     "item_code": "492",
+     "amount": 0.16,
+     "unit": "kg",
+     "paid": 2.06,
+     "cost_there": 1.74,
+     "gap": 0.32,
+     "name_there": "תפוח עץ חרמון",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "חלב בקרטון 3% שומן 1 ל' פיקוח",
+     "item_code": "7290004131074",
+     "amount": 1.0,
+     "unit": "units",
+     "paid": 7.35,
+     "cost_there": 7.2,
+     "gap": 0.15,
+     "name_there": "חלב תנובה 3% שומן 1",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "לחם עננים סגנון בריוש500",
+     "item_code": "7290004033736",
+     "amount": 1.0,
+     "unit": "units",
+     "paid": 15.9,
+     "cost_there": 15.8,
+     "gap": 0.1,
+     "name_there": "לחם עננים סגנון בריו",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "שבולת שועל דקה 400 גרם",
+     "item_code": "7290014095861",
+     "amount": 1.0,
+     "unit": "units",
+     "paid": 5.9,
+     "cost_there": 5.8,
+     "gap": 0.1,
+     "name_there": "קוואקר שיבולת שועל ד",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "עגבניות",
+     "item_code": "215",
+     "amount": 0.485,
+     "unit": "kg",
+     "paid": 4.8,
+     "cost_there": 6.74,
+     "gap": -1.94,
+     "name_there": "עגבניות מגי",
+     "match": "approximate",
+     "offer_there": null
+    }
+   ]
+  },
+  {
+   "chain": "mahsanei-hashuk",
+   "store_id": "83",
+   "store": "מחסני השוק גבעת שמואל (דוד בן גוריון 18)",
+   "items_matched": 6,
+   "items_total": 11,
+   "paid_for_matched": 49.76,
+   "cost_there": 43.91,
+   "saving": 5.85,
+   "saving_pct": 11.8,
+   "biggest_gap": {
+    "name": "גזר ארוז",
+    "item_code": "85",
+    "amount": 1.285,
+    "unit": "kg",
+    "paid": 10.15,
+    "cost_there": 6.3,
+    "gap": 3.85,
+    "name_there": "גזר ארוז",
+    "match": "approximate",
+    "offer_there": null
+   },
+   "items": [
+    {
+     "name": "גזר ארוז",
+     "item_code": "85",
+     "amount": 1.285,
+     "unit": "kg",
+     "paid": 10.15,
+     "cost_there": 6.3,
+     "gap": 3.85,
+     "name_there": "גזר ארוז",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "קישואים",
+     "item_code": "6",
+     "amount": 0.65,
+     "unit": "kg",
+     "paid": 9.69,
+     "cost_there": 7.09,
+     "gap": 2.6,
+     "name_there": "קישואים.",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "קוטג' מהדרין 9% 250 גרם",
+     "item_code": "7290000041452",
+     "amount": 2.0,
+     "unit": "units",
+     "paid": 13.4,
+     "cost_there": 13.0,
+     "gap": 0.4,
+     "name_there": "קוטג' 9% בד\"צ",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "חלב בקרטון 3% שומן 1 ל' פיקוח",
+     "item_code": "7290004131074",
+     "amount": 1.0,
+     "unit": "units",
+     "paid": 7.35,
+     "cost_there": 7.35,
+     "gap": 0.0,
+     "name_there": "חלב 3% מהדרין",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "מלפפון",
+     "item_code": "155",
+     "amount": 0.33,
+     "unit": "kg",
+     "paid": 3.27,
+     "cost_there": 3.27,
+     "gap": 0.0,
+     "name_there": "מלפפון.",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "שבולת שועל דקה 400 גרם",
+     "item_code": "7290014095861",
+     "amount": 1.0,
+     "unit": "units",
+     "paid": 5.9,
+     "cost_there": 6.9,
+     "gap": -1.0,
+     "name_there": "שיבולת שועל דקה להכנה מהירה 400 ג`",
+     "match": "exact",
+     "offer_there": null
+    }
+   ]
+  },
+  {
+   "chain": "fresh-market",
+   "store_id": "47",
+   "store": "חביב גבעת שמואל (יוני נתניהו 21)",
+   "items_matched": 8,
+   "items_total": 11,
+   "paid_for_matched": 68.36,
+   "cost_there": 68.13,
+   "saving": 0.23,
+   "saving_pct": 0.3,
+   "biggest_gap": {
+    "name": "פלפל אדום",
+    "item_code": "285",
+    "amount": 1.07,
+    "unit": "kg",
+    "paid": 13.8,
+    "cost_there": 9.52,
+    "gap": 4.28,
+    "name_there": "פלפל אדום",
+    "match": "approximate",
+    "offer_there": null
+   },
+   "items": [
+    {
+     "name": "פלפל אדום",
+     "item_code": "285",
+     "amount": 1.07,
+     "unit": "kg",
+     "paid": 13.8,
+     "cost_there": 9.52,
+     "gap": 4.28,
+     "name_there": "פלפל אדום",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "גזר ארוז",
+     "item_code": "85",
+     "amount": 1.285,
+     "unit": "kg",
+     "paid": 10.15,
+     "cost_there": 7.58,
+     "gap": 2.57,
+     "name_there": "גזר ארוז",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "קישואים",
+     "item_code": "6",
+     "amount": 0.65,
+     "unit": "kg",
+     "paid": 9.69,
+     "cost_there": 7.74,
+     "gap": 1.95,
+     "name_there": "קישואים",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "קוטג' מהדרין 9% 250 גרם",
+     "item_code": "7290000041452",
+     "amount": 2.0,
+     "unit": "units",
+     "paid": 13.4,
+     "cost_there": 13.0,
+     "gap": 0.4,
+     "name_there": "קוטג' 9% בדצ 250גר",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "חלב בקרטון 3% שומן 1 ל' פיקוח",
+     "item_code": "7290004131074",
+     "amount": 1.0,
+     "unit": "units",
+     "paid": 7.35,
+     "cost_there": 7.35,
+     "gap": 0.0,
+     "name_there": "חלב בקרטון 3% שומן ת",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "מלפפון",
+     "item_code": "155",
+     "amount": 0.33,
+     "unit": "kg",
+     "paid": 3.27,
+     "cost_there": 3.93,
+     "gap": -0.66,
+     "name_there": "מלפפון",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "שבולת שועל דקה 400 גרם",
+     "item_code": "7290014095861",
+     "amount": 1.0,
+     "unit": "units",
+     "paid": 5.9,
+     "cost_there": 7.9,
+     "gap": -2.0,
+     "name_there": "שיבולת שועל דקה 400",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "עגבניות",
+     "item_code": "215",
+     "amount": 0.485,
+     "unit": "kg",
+     "paid": 4.8,
+     "cost_there": 11.11,
+     "gap": -6.31,
+     "name_there": "עגבניות מגי",
+     "match": "approximate",
+     "offer_there": null
+    }
+   ]
+  },
+  {
+   "chain": "victory",
+   "store_id": "97",
+   "store": "ויקטורי אונליין",
+   "items_matched": 8,
+   "items_total": 11,
+   "paid_for_matched": 70.86,
+   "cost_there": 72.15,
+   "saving": -1.29,
+   "saving_pct": -1.8,
+   "biggest_gap": {
+    "name": "פלפל אדום",
+    "item_code": "285",
+    "amount": 1.07,
+    "unit": "kg",
+    "paid": 13.8,
+    "cost_there": 10.59,
+    "gap": 3.21,
+    "name_there": "פלפל אדום ישראל",
+    "match": "approximate",
+    "offer_there": null
+   },
+   "items": [
+    {
+     "name": "פלפל אדום",
+     "item_code": "285",
+     "amount": 1.07,
+     "unit": "kg",
+     "paid": 13.8,
+     "cost_there": 10.59,
+     "gap": 3.21,
+     "name_there": "פלפל אדום ישראל",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "גזר ארוז",
+     "item_code": "85",
+     "amount": 1.285,
+     "unit": "kg",
+     "paid": 10.15,
+     "cost_there": 8.87,
+     "gap": 1.28,
+     "name_there": "גזר ארוז",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "חלב בקרטון 3% שומן 1 ל' פיקוח",
+     "item_code": "7290004131074",
+     "amount": 1.0,
+     "unit": "units",
+     "paid": 7.35,
+     "cost_there": 7.35,
+     "gap": 0.0,
+     "name_there": "חלב 3% מהדרין",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "לחם עננים סגנון בריוש500",
+     "item_code": "7290004033736",
+     "amount": 1.0,
+     "unit": "units",
+     "paid": 15.9,
+     "cost_there": 15.9,
+     "gap": 0.0,
+     "name_there": "לחם עננים לבן בסגנון בריוש",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "קישואים",
+     "item_code": "6",
+     "amount": 0.65,
+     "unit": "kg",
+     "paid": 9.69,
+     "cost_there": 10.34,
+     "gap": -0.65,
+     "name_there": "קישואים ישראל",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "מלפפון",
+     "item_code": "155",
+     "amount": 0.33,
+     "unit": "kg",
+     "paid": 3.27,
+     "cost_there": 3.93,
+     "gap": -0.66,
+     "name_there": "מלפפון ישראל",
+     "match": "approximate",
+     "offer_there": null
+    },
+    {
+     "name": "שבולת שועל דקה 400 גרם",
+     "item_code": "7290014095861",
+     "amount": 1.0,
+     "unit": "units",
+     "paid": 5.9,
+     "cost_there": 7.9,
+     "gap": -2.0,
+     "name_there": "שיבולת שועל דקה 400 גר` שקדיה",
+     "match": "exact",
+     "offer_there": null
+    },
+    {
+     "name": "עגבניות",
+     "item_code": "215",
+     "amount": 0.485,
+     "unit": "kg",
+     "paid": 4.8,
+     "cost_there": 7.27,
+     "gap": -2.47,
+     "name_there": "עגבניות- מגי",
+     "match": "approximate",
+     "offer_there": null
+    }
+   ]
+  }
+ ],
+ "prices_as_of": {
+  "fresh-market/47": "2026-12-23 05:00:02",
+  "mahsanei-hashuk/83": "2026-12-23 04:23:13",
+  "rami-levy/34": "2026-12-23 00:10:02",
+  "shufersal/645": "2026-12-23 03:00:00",
+  "super-bareket/9": "2026-12-23 04:10:06",
+  "super-pharm/247": "2026-12-23 07:07:57",
+  "victory/97": "2026-12-23 05:17:44"
+ },
+ "receipt_id": 1,
+ "lines": [
+  {
+   "line_no": 0,
+   "code": "7290004131074",
+   "name": "חלב בקרטון 3% שומן 1 ל' פיקוח",
+   "qty": 1.0,
+   "weight_kg": null,
+   "unit_price": 7.35,
+   "total": 7.35,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 1,
+   "code": "7290004033736",
+   "name": "לחם עננים סגנון בריוש500",
+   "qty": 1.0,
+   "weight_kg": null,
+   "unit_price": 15.9,
+   "total": 15.9,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 2,
+   "code": "7290014095861",
+   "name": "שבולת שועל דקה 400 גרם",
+   "qty": 1.0,
+   "weight_kg": null,
+   "unit_price": 5.9,
+   "total": 5.9,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 3,
+   "code": "7290000041452",
+   "name": "קוטג' מהדרין 9% 250 גרם",
+   "qty": 1.0,
+   "weight_kg": null,
+   "unit_price": 6.7,
+   "total": 6.7,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 4,
+   "code": "7290000041452",
+   "name": "קוטג' מהדרין 9% 250 גרם",
+   "qty": 1.0,
+   "weight_kg": null,
+   "unit_price": 6.7,
+   "total": 6.7,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 5,
+   "code": "7290101500551",
+   "name": "סלרי אמריקאי",
+   "qty": 1.0,
+   "weight_kg": null,
+   "unit_price": 7.9,
+   "total": 7.9,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 6,
+   "code": "285",
+   "name": "פלפל אדום",
+   "qty": null,
+   "weight_kg": 1.07,
+   "unit_price": 12.9,
+   "total": 13.8,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 7,
+   "code": "492",
+   "name": "ת.עץ חרמון",
+   "qty": null,
+   "weight_kg": 0.16,
+   "unit_price": 12.9,
+   "total": 2.06,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 8,
+   "code": "155",
+   "name": "מלפפון",
+   "qty": null,
+   "weight_kg": 0.33,
+   "unit_price": 9.9,
+   "total": 3.27,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 9,
+   "code": "85",
+   "name": "גזר ארוז",
+   "qty": null,
+   "weight_kg": 1.285,
+   "unit_price": 7.9,
+   "total": 10.15,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 10,
+   "code": "215",
+   "name": "עגבניות",
+   "qty": null,
+   "weight_kg": 0.485,
+   "unit_price": 9.9,
+   "total": 4.8,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 11,
+   "code": "6",
+   "name": "קישואים",
+   "qty": null,
+   "weight_kg": 0.65,
+   "unit_price": 14.9,
+   "total": 9.69,
+   "excluded": false,
+   "recognized": true
+  },
+  {
+   "line_no": 12,
+   "code": "33",
+   "name": "שקית",
+   "qty": 1.0,
+   "weight_kg": null,
+   "unit_price": 0.1,
+   "total": 0.1,
+   "excluded": true,
+   "recognized": true
+  }
+ ],
+ "completeness": {
+  "lines_sum": 94.32,
+  "printed_total": 94.32,
+  "complete": true,
+  "missing_amount": 0.0
+ },
+ "new_receipt": false
+}

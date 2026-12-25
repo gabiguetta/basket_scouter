@@ -1,0 +1,10 @@
+{
+ "barcode": {
+  "kind": "invalid",
+  "digits": "7290100687108",
+  "gtin": null,
+  "error": "check digit mismatch (probably a misread)"
+ },
+ "found": false,
+ "stores": []
+}

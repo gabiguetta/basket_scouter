@@ -1,0 +1,46 @@
+# Stores we collect price + promo files for.
+# chain = israeli-prices slug; store_id = id as published in the chain's Stores file.
+# Found with backend/scripts/discover_stores.py (2026-12-23).
+
+[[store]]
+chain = "super-bareket"
+store_id = "009"
+label = "סופר ברקת גבעת שמואל (הזיתים 96)"
+
+# Barkat Shchunati (super-bareket 065) removed 2026-12-23 at the user's request.
+
+[[store]]
+chain = "fresh-market"          # Haviv publishes under Fresh Market's feed
+store_id = "047"
+label = "חביב גבעת שמואל (יוני נתניהו 21)"
+
+[[store]]
+chain = "super-pharm"
+store_id = "247"
+label = "סופר-פארם גבעת שמואל (מנחם בגין 23)"
+
+[[store]]
+chain = "mahsanei-hashuk"
+store_id = "083"
+label = "מחסני השוק גבעת שמואל (דוד בן גוריון 18)"
+
+[[store]]
+chain = "shufersal"             # Be Pharm is a Shufersal sub-chain
+store_id = "645"
+label = "BE גבעת שמואל (ניו פארם)"
+
+[[store]]
+chain = "victory"
+store_id = "097"
+label = "ויקטורי אונליין"
+
+# Rami Levy publishes a Stores file only intermittently. Store 034 = Petah Tikva,
+# HaSivim 37, per a Stores record seen 2026-12-13 (city code 7900). `verify_targets`
+# checks it once our own copy of a Rami Levy Stores file arrives.
+[[store]]
+chain = "rami-levy"
+store_id = "034"
+label = "רמי לוי פתח תקווה (הסיבים 37)"
+expect_city = ["7900", "פתח תקווה", "פתח תקוה"]
+address = "הסיבים 37"           # Rami Levy's Stores file is rarely published: the app locates the store by this
+city = "פתח תקווה"

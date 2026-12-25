@@ -1,0 +1,66 @@
+[
+ {
+  "chain": "super-bareket",
+  "store_id": "9",
+  "label": "סופר ברקת גבעת שמואל (הזיתים 96)",
+  "prices_as_of": "2026-12-23 04:10:06",
+  "promos_as_of": "2026-12-23 04:10:06",
+  "stale": false
+ },
+ {
+  "chain": "super-bareket",
+  "store_id": "65",
+  "label": "ברקת שכונתי גבעת שמואל סיטי (בן גוריון 11)",
+  "prices_as_of": "2026-12-23 04:10:06",
+  "promos_as_of": "2026-12-23 04:10:06",
+  "stale": false
+ },
+ {
+  "chain": "fresh-market",
+  "store_id": "47",
+  "label": "חביב גבעת שמואל (יוני נתניהו 21)",
+  "prices_as_of": "2026-12-23 05:00:02",
+  "promos_as_of": "2026-12-23 05:01:56",
+  "stale": false
+ },
+ {
+  "chain": "super-pharm",
+  "store_id": "247",
+  "label": "סופר-פארם גבעת שמואל (מנחם בגין 23)",
+  "prices_as_of": "2026-12-23 07:07:57",
+  "promos_as_of": "2026-12-23 07:04:08",
+  "stale": false
+ },
+ {
+  "chain": "mahsanei-hashuk",
+  "store_id": "83",
+  "label": "מחסני השוק גבעת שמואל (דוד בן גוריון 18)",
+  "prices_as_of": "2026-12-23 04:23:13",
+  "promos_as_of": "2026-12-23 04:23:34",
+  "stale": false
+ },
+ {
+  "chain": "shufersal",
+  "store_id": "645",
+  "label": "BE גבעת שמואל (ניו פארם)",
+  "prices_as_of": "2026-12-23 03:00:00",
+  "promos_as_of": "2026-12-23 03:00:00",
+  "stale": false
+ },
+ {
+  "chain": "victory",
+  "store_id": "97",
+  "label": "ויקטורי אונליין",
+  "prices_as_of": "2026-12-23 05:17:44",
+  "promos_as_of": "2026-12-23 05:17:54",
+  "stale": false
+ },
+ {
+  "chain": "rami-levy",
+  "store_id": "34",
+  "label": "רמי לוי פתח תקווה (הסיבים 37)",
+  "prices_as_of": "2026-12-23 00:10:02",
+  "promos_as_of": "2026-12-23 00:11:00",
+  "stale": false
+ }
+]

@@ -1,0 +1,65 @@
+{
+ "barcode": {
+  "kind": "gtin",
+  "digits": "7290009991000",
+  "gtin": "07290009991000"
+ },
+ "found": false,
+ "product": null,
+ "cheapest": null,
+ "stores": [],
+ "not_carried_at": [
+  {
+   "chain": "super-bareket",
+   "store_id": "9",
+   "store": "סופר ברקת גבעת שמואל (הזיתים 96)"
+  },
+  {
+   "chain": "super-bareket",
+   "store_id": "65",
+   "store": "ברקת שכונתי גבעת שמואל סיטי (בן גוריון 11)"
+  },
+  {
+   "chain": "fresh-market",
+   "store_id": "47",
+   "store": "חביב גבעת שמואל (יוני נתניהו 21)"
+  },
+  {
+   "chain": "super-pharm",
+   "store_id": "247",
+   "store": "סופר-פארם גבעת שמואל (מנחם בגין 23)"
+  },
+  {
+   "chain": "mahsanei-hashuk",
+   "store_id": "83",
+   "store": "מחסני השוק גבעת שמואל (דוד בן גוריון 18)"
+  },
+  {
+   "chain": "shufersal",
+   "store_id": "645",
+   "store": "BE גבעת שמואל (ניו פארם)"
+  },
+  {
+   "chain": "victory",
+   "store_id": "97",
+   "store": "ויקטורי אונליין"
+  },
+  {
+   "chain": "rami-levy",
+   "store_id": "34",
+   "store": "רמי לוי פתח תקווה (הסיבים 37)"
+  }
+ ],
+ "stale_stores": [],
+ "note": null,
+ "as_of": {
+  "fresh-market/47": "2026-12-23 05:00:02",
+  "mahsanei-hashuk/83": "2026-12-23 04:23:13",
+  "rami-levy/34": "2026-12-23 00:10:02",
+  "shufersal/645": "2026-12-23 03:00:00",
+  "super-bareket/65": "2026-12-23 04:10:06",
+  "super-bareket/9": "2026-12-23 04:10:06",
+  "super-pharm/247": "2026-12-23 07:07:57",
+  "victory/97": "2026-12-23 05:17:44"
+ }
+}
