@@ -192,7 +192,7 @@ fun HomeScreen(
                     hide = hide, onHide = { p -> hide.hide(scope, api, p.hideId, p.name ?: p.itemCode) },
                     onUndoHide = { p -> hide.undo(scope, api, p.hideId) },
                     onShoppingList = store.items.filter { !it.checked }.mapNotNull { it.product?.trimStart('0') }.toSet(),
-                    onAddToList = { p -> p.name?.let { n -> store.add(listOf(n), p.gtin, n.takeIf { p.gtin != null }) } },
+                    onAddToList = { name, gtin -> name?.let { n -> store.add(listOf(n), gtin, n.takeIf { gtin != null }) } },
                 )
             }
             // Over the list, not in it: a row that comes and goes would move the list on every return
@@ -225,7 +225,7 @@ private fun HomeContent(
     onHide: (com.salesfinder.app.data.StockUp) -> Unit,
     onUndoHide: (com.salesfinder.app.data.StockUp) -> Unit,
     onShoppingList: Set<String>,
-    onAddToList: (com.salesfinder.app.data.StockUp) -> Unit,
+    onAddToList: (name: String?, gtin: String?) -> Unit,
 ) {
     val index = o.priceIndex.stores.associateBy { "${it.chain}:${it.storeId}" }
     val yours = alerts?.stores.orEmpty().associate { "${it.chain}:${it.storeId}" to it.alerts.size }
@@ -245,14 +245,15 @@ private fun HomeContent(
                 TextButton(onClick = onRetry) { Text("ניסיון נוסף") }
             }
         }
+        alerts?.staleStores?.takeIf { it.isNotEmpty() }?.let { item { StaleNote(it) } }
         hereKey?.let { byKey[it] }?.let { here ->
             item {
-                HereCard(here, alerts, onStore = { onStore(here) }, onProduct = onProduct, onNotHere = onNotHere)
+                HereCard(here, alerts, onShoppingList, onAddToList, onStore = { onStore(here) }, onProduct = onProduct, onNotHere = onNotHere)
             }
         }
         if (alerts != null && !alerts.personal) item { GetStarted(onReceipt, onMyProducts) }
         alerts?.stockUp?.takeIf { it.isNotEmpty() }?.let { picks -> item {
-            StockUpCard(picks, alerts.stockUpTotal, onList = onShoppingList, onAdd = onAddToList, onProduct = onProduct,
+            StockUpCard(picks, alerts.stockUpTotal, onList = onShoppingList, onAdd = { onAddToList(it.name, it.gtin) }, onProduct = onProduct,
                 onAll = onStockUp, hide = hide, onHide = onHide, onUndoHide = onUndoHide)
         } }
         listOpen?.let { open -> item { ListCard(open, onList, onPlan) } }
@@ -298,11 +299,22 @@ private fun ListCard(open: List<String>, onList: () -> Unit, onPlan: () -> Unit)
     }
 }
 
+/** What's worth a look in the store they're standing in: a real offer on the very product, at least ₪2 below
+ *  their other stores, that isn't on the list already and wasn't bought in the last two weeks. */
+internal fun worthTakingHere(alerts: List<com.salesfinder.app.data.Alert>, onList: Set<String>, today: java.time.LocalDate) = alerts.filter { a ->
+    a.offer != null && a.gtin != null && a.match == "exact" && a.nearby?.cheapestOther?.similar == null && a.saving >= 2 &&
+        a.gtin.trimStart('0') !in onList &&
+        (a.lastBought?.take(10)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }?.isBefore(today.minusDays(14)) ?: true)
+}.sortedByDescending { it.saving }.take(3)
+
 /** "You're in X": shown when the phone is inside one of the user's stores. */
 @Composable
-private fun HereCard(store: StoreRow, alerts: AlertsResult?, onStore: () -> Unit, onProduct: (String) -> Unit, onNotHere: () -> Unit) {
-    val here = alerts?.stores?.firstOrNull { "${it.chain}:${it.storeId}" == store.key }?.alerts.orEmpty()
-        .sortedByDescending { it.saving }.take(3)
+private fun HereCard(store: StoreRow, alerts: AlertsResult?, onList: Set<String>, onAdd: (name: String?, gtin: String?) -> Unit,
+                     onStore: () -> Unit, onProduct: (String) -> Unit, onNotHere: () -> Unit) {
+    // Decided once per visit: a product added from here stays, with a filled cart
+    val here = remember(alerts, store.key) {
+        worthTakingHere(alerts?.stores?.firstOrNull { "${it.chain}:${it.storeId}" == store.key }?.alerts.orEmpty(), onList, java.time.LocalDate.now())
+    }
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -313,15 +325,8 @@ private fun HereCard(store: StoreRow, alerts: AlertsResult?, onStore: () -> Unit
                     Text("זיהינו לפי המיקום שלכם", style = MaterialTheme.typography.bodySmall)
                 }
             }
-            Text(
-                when {
-                    here.isEmpty() && alerts?.personal == true -> "אין כרגע מבצעים על המוצרים שלכם כאן."
-                    here.isEmpty() -> "אין כרגע מבצעים בולטים כאן."
-                    alerts?.personal == true -> "המוצרים שלכם במבצע כאן:"
-                    else -> "מבצעים בולטים כאן:"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-            )
+            if (here.isNotEmpty()) Text(if (alerts?.personal == true) "מוצרים שאתם קונים, במבצע כאן:" else "מבצעים בולטים כאן:",
+                style = MaterialTheme.typography.bodyMedium)
             here.forEach { t ->
                 Row(
                     Modifier.fillMaxWidth().clickable { t.gtin?.let { onProduct(it.trimStart('0').padStart(13, '0')) } ?: onStore() },
@@ -330,14 +335,18 @@ private fun HereCard(store: StoreRow, alerts: AlertsResult?, onStore: () -> Unit
                     Column(Modifier.weight(1f)) {
                         Text(t.name ?: t.yourName ?: t.itemCode, style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${shekel(t.effectivePrice)}${perKg(t)}" + (cheaperThan(t)?.let { " · $it" } ?: ""),
-                            style = MaterialTheme.typography.bodySmall)
+                        Text("${shekel(t.effectivePrice)}${perKg(t)}" +
+                            (t.offer?.buyQty?.takeIf { it > 1 }?.let { " ליח' בקניית ${qty(it)}" } ?: "") +
+                            (cheaperThan(t)?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodySmall)
+                        t.offer?.conditions?.takeIf { it.isNotEmpty() }?.let {
+                            Text(it.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
                     }
-                    Text(ltr("-${shekel(t.saving)}"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    AddToListButton(t.gtin?.trimStart('0') in onList) { onAdd(t.name ?: t.yourName, t.gtin) }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = onStore) { Text("כל המבצעים כאן") }
+                Button(onClick = onStore) { Text("מה זול כאן") }
                 TextButton(onClick = onNotHere, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onTertiaryContainer)) { Text("אני לא שם") }
             }
         }

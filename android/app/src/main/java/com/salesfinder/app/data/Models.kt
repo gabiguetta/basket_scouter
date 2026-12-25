@@ -135,11 +135,11 @@ data class ScanResult(
     val note: String? = null,
     /** This user marked the product "I buy this". Null when the server can't tell. */
     val watched: Boolean? = null,
-    /** Cheaper products of the same kind at the user's stores (per 100g / liter / unit). */
     /** What the household paid last time (per unit, or per kg). */
     val paid: Paid? = null,
     /** Where the household usually shops (most receipts). */
     @SerialName("usual_store") val usualStore: StoreRef? = null,
+    @SerialName("stale_stores") val staleStores: List<StaleStore> = emptyList(),
 )
 
 @Serializable
@@ -392,6 +392,7 @@ data class Alert(
     /** The name as on the user's receipt's chain, when matched to another chain by name. */
     @SerialName("your_name") val yourName: String? = null,
     @SerialName("times_bought") val timesBought: Int = 0,
+    @SerialName("last_bought") val lastBought: String? = null,
     val watched: Boolean = false,
     /** exact | approximate (produce matched by name) */
     val match: String = "exact",
@@ -424,6 +425,16 @@ data class AlertsResult(
     @SerialName("stock_up") val stockUp: List<StockUp> = emptyList(),
     /** Size of the whole stock-up list (home only). */
     @SerialName("stock_up_total") val stockUpTotal: Int = 0,
+    @SerialName("stale_stores") val staleStores: List<StaleStore> = emptyList(),
+)
+
+/** One of the user's stores whose prices stopped arriving [since] then: it's in no comparison. */
+@Serializable
+data class StaleStore(
+    val chain: String,
+    @SerialName("store_id") val storeId: String,
+    val store: String? = null,
+    val since: String? = null,
 )
 
 @Serializable
@@ -453,6 +464,7 @@ data class StockUpPage(
     val total: Int,
     val categories: List<CategoryCount> = emptyList(),
     val items: List<StockUp> = emptyList(),
+    @SerialName("stale_stores") val staleStores: List<StaleStore> = emptyList(),
 )
 
 /** What a month's receipts cost, and what the same items cost elsewhere (today's prices). */
@@ -518,6 +530,8 @@ data class ListSyncResult(
     val version: String = "",
     /** Op id of an "add" -> the line it made (or added to). */
     val ids: Map<String, Long> = emptyMap(),
+    /** They seem to have just finished shopping, and there's no receipt yet. */
+    @SerialName("ask_receipt") val askReceipt: Boolean = false,
 )
 
 @Serializable

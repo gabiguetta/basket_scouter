@@ -267,3 +267,13 @@ def test_a_sale_ending_at_midnight_runs_through_that_day(tmp_path):
     assert price(today + " 00:00:00") == 6.0 and price(yesterday + " 00:00:00") == 10.0
     assert TODAY.hour == 0 or price(today + " 00:00:01") == 10.0
     conn.close()
+
+
+def test_a_store_whose_prices_stopped_is_named(conn):
+    add_item(conn, "a", "1", "חלב", "07290000000001")
+    for c, ago in (("a", 0), ("b", 5)):
+        add_price(conn, c, "1", "1", 5.0, 5, 0)
+        add_snapshots(conn, c, "1", [ago])
+    conn.commit()
+    m = Market(conn, stores=[TargetStore("a", "1", "A"), TargetStore("b", "1", "B"), TargetStore("new", "1", "NEW")], at=TODAY)
+    assert [(s["store"], s["since"][:10]) for s in m.not_compared()] == [("B", day(5)[:10])]      # NEW has no prices yet at all

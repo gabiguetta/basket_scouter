@@ -115,3 +115,22 @@ def test_two_phones_converge(conn):
                 ops.append(o)
             first = shopping.sync(conn, owner, ops)
             assert shopping.sync(conn, owner, ops)["items"] == first["items"]
+
+
+def test_asks_for_the_receipt_right_after_shopping(conn):
+    from datetime import datetime, timedelta
+    now = datetime(2026, 12, 24, 14, 0)
+    ids = [i["id"] for i in shopping.add(conn, "hh", ["חלב", "לחם", "קפה", "סוכר", "אורז", "שמן"])]
+
+    def tick(n, at):
+        conn.execute("UPDATE shopping_items SET checked = 1, updated_at = ? WHERE id = ?", (at.isoformat(sep=" "), ids[n]))
+    for n in range(4):
+        tick(n, now - timedelta(minutes=30 - n))
+    tick(4, now - timedelta(hours=9))                              # ticked this morning, at home
+    assert not shopping.ask_receipt(conn, "hh", now)
+    tick(4, now)
+    assert shopping.ask_receipt(conn, "hh", now) and not shopping.ask_receipt(conn, "other", now)
+    assert not shopping.ask_receipt(conn, "hh", now + timedelta(hours=13))
+    conn.execute("INSERT INTO receipts (device_id, chain, store_id, uploaded_at) VALUES ('hh', 'bar', '9', ?)",
+                 ((now + timedelta(minutes=5)).isoformat(sep=" "),))
+    assert not shopping.ask_receipt(conn, "hh", now + timedelta(minutes=6))

@@ -111,6 +111,12 @@ class Market:
         self.unreliable_units = self._find_unreliable_unit_chains()
         self.suspect = self._find_code_collisions()
 
+    def not_compared(self) -> list[dict]:
+        """The user's stores whose price file stopped arriving: out of every comparison, so without
+        saying so another store would be called the cheapest. since: the last prices we have."""
+        return [{"chain": k[0], "store_id": k[1], "store": self.labels.get(k), "since": self.price_snapshot[k]}
+                for k in self.stale if self.price_snapshot.get(k)]
+
     def _find_code_collisions(self) -> set[tuple[str, str, str]]:
         """Listings whose barcode probably means a different product than at the
         other chains (seen live: 7290022005210 is cumin at Rami Levy and an
@@ -596,7 +602,7 @@ def lookup_barcode(market: Market, raw: str) -> dict:
             {"chain": c, "store_id": s, "store": market.labels.get((c, s))}
             for c, s in market.stores if (c, s) not in carried
         ],
-        "stale_stores": [{"chain": c, "store_id": s} for c, s in market.stale],
+        "stale_stores": market.not_compared(),
         "category": categories.category(product["name"], product["is_weighted"]) if product else None,
         "note": note,
         "as_of": {f"{c}/{s}": t for (c, s), t in market.price_snapshot.items()},

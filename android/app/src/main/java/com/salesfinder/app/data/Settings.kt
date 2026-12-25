@@ -22,7 +22,7 @@ class Settings(private val context: Context) {
     private val favoritesKey = stringSetPreferencesKey("favorite_stores")
     private val deviceKey = stringPreferencesKey("device_id")
     private val notifyKey = booleanPreferencesKey("notify_alerts")
-    private val seenKey = stringSetPreferencesKey("seen_alerts")
+    private val seenKey = stringSetPreferencesKey("seen_prices")
     /** "chain:store=lat,lon[,pinned]" per store: geocoded from its address, or pinned by the user in the store. */
     private val coordsKey = stringSetPreferencesKey("store_coords")
     private val locationPromptKey = booleanPreferencesKey("location_prompt_dismissed")
@@ -69,10 +69,10 @@ class Settings(private val context: Context) {
         context.dataStore.edit { it[notifyKey] = on }
     }
 
-    /** Alerts already notified about, as store:product:price, so each is announced once. */
-    suspend fun seenAlerts(): Set<String> = context.dataStore.data.first()[seenKey] ?: emptySet()
+    /** Prices the last check for alerts saw (AlertsWorker.news); null before the first one. */
+    suspend fun seenPrices(): Set<String>? = context.dataStore.data.first()[seenKey]
 
-    suspend fun setSeenAlerts(keys: Set<String>) {
+    suspend fun setSeenPrices(keys: Set<String>) {
         context.dataStore.edit { it[seenKey] = keys }
     }
 

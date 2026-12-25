@@ -71,6 +71,7 @@ fun StockUpScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, onPro
     }
     var chips by rememberKept("chips", favorites) { mutableStateOf<List<CategoryCount>>(emptyList()) }
     var allCount by rememberKept("allCount", favorites) { mutableStateOf<Int?>(null) }
+    var stale by rememberKept("stale", favorites) { mutableStateOf(emptyList<com.salesfinder.app.data.StaleStore>()) }
     var total by rememberKept("total", favorites, category, attempt, hide.outside) { mutableIntStateOf(0) }
     var loading by remember(category, attempt, hide.outside) { mutableStateOf(items.isEmpty()) }
     var error by remember(category, attempt) { mutableStateOf<String?>(null) }
@@ -85,6 +86,7 @@ fun StockUpScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, onPro
             .onSuccess { page ->
                 items = if (offset == 0) page.items else (items + page.items).distinctBy { "${it.chain}:${it.storeId}:${it.itemCode}" }
                 total = page.total
+                stale = page.staleStores
                 if (category == null) { chips = page.categories; allCount = page.total }
                 error = null
             }
@@ -130,6 +132,7 @@ fun StockUpScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, onPro
                     }
                 }
             }
+            StaleNote(stale, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             val err = error
             when {
                 items.isEmpty() && loading -> LoadingBox()

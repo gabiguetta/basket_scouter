@@ -473,7 +473,8 @@ def get_stock_up(stores: str | None = Query(None, description="chain:store_id,..
     chips = [{"id": c, "label": categories.LABELS.get(c, c), "count": n} for c, n in counts.most_common()]
     if category:
         rows = [r for r in rows if r["category"] == category]
-    return {"total": len(rows), "categories": chips, "items": rows[offset:offset + limit]}
+    return {"total": len(rows), "categories": chips, "items": rows[offset:offset + limit],
+            "stale_stores": market_for(stores).not_compared()}
 
 
 # --- hiding products from the deal lists -------------------------------------------------

@@ -31,8 +31,8 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
- * Twice a day: fetch the user's alerts and notify about new ones (a product
- * newly cheaper at one of their stores, or a new price for it). This replaces
+ * Twice a day: fetch the user's alerts and notify about offers that weren't there before, or
+ * got cheaper. A product that is simply cheaper somewhere is no news. This replaces
  * location triggers (product decision): no background location.
  */
 class AlertsWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
@@ -45,15 +45,14 @@ class AlertsWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         } catch (e: IOException) {
             return Result.retry()   // server unreachable (PC off, Tailscale disconnected): try later
         }
-        val current = result.stores.flatMap { s -> s.alerts.map { a -> key(a) to a } }.toMap()
-        val seen = settings.seenAlerts()
-        val fresh = current.filterKeys { it !in seen }.values.sortedByDescending { it.saving }
-        settings.setSeenAlerts(current.keys)
+        // While a store's prices are missing, others look cheapest only because of that
+        if (result.staleStores.isNotEmpty()) return Result.success()
+        val today = java.time.LocalDate.now().toEpochDay()
+        val (fresh, seen) = news(result.stores.flatMap { it.alerts }, settings.seenPrices(), today)
+        settings.setSeenPrices(seen)
         if (fresh.isNotEmpty()) notify(fresh, result.personal)
         return Result.success()
     }
-
-    private fun key(a: Alert) = "${a.chain}:${a.storeId}:${a.product ?: a.itemCode}:${a.effectivePrice}"
 
     private fun notify(fresh: List<Alert>, personal: Boolean) {
         val ctx = applicationContext
@@ -63,7 +62,7 @@ class AlertsWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         ensureChannel(ctx)
         val n = fresh.size
         val title = if (personal) {
-            if (n == 1) "מוצר שאתם קונים זול יותר עכשיו" else "$n מוצרים שאתם קונים זולים יותר עכשיו"
+            if (n == 1) "מבצע חדש על מוצר שאתם קונים" else "$n מבצעים חדשים על מוצרים שאתם קונים"
         } else {
             if (n == 1) "מבצע חדש על מוצר יסוד" else "$n מבצעים חדשים על מוצרי יסוד"
         }
@@ -93,6 +92,26 @@ class AlertsWorker(context: Context, params: WorkerParameters) : CoroutineWorker
 
     companion object {
         private const val CHANNEL = "deals"
+        private const val FORGET_DAYS = 14
+
+        /** The offers to announce, and what to remember: each product's last price at each store as
+         *  "chain:store:product|price|day". [seen] null: the first check, which only takes note. An offer
+         *  that was gone for two weeks is news again. */
+        internal fun news(alerts: List<Alert>, seen: Set<String>?, today: Long): Pair<List<Alert>, Set<String>> {
+            val last = seen.orEmpty().mapNotNull { e ->
+                val p = e.split("|")
+                val price = p.getOrNull(1)?.toDoubleOrNull() ?: return@mapNotNull null
+                val day = p.getOrNull(2)?.toLongOrNull() ?: return@mapNotNull null
+                if (today - day > FORGET_DAYS) null else p[0] to (price to day)
+            }.toMap()
+            fun key(a: Alert) = "${a.chain}:${a.storeId}:${a.product ?: a.itemCode}"
+            val fresh = if (seen == null) emptyList() else alerts.filter { a ->
+                a.offer != null && (last[key(a)]?.let { a.effectivePrice < it.first - 0.005 } ?: true)
+            }
+            val now = last + alerts.associate { key(it) to (it.effectivePrice to today) }
+            return fresh.sortedByDescending { it.saving } to now.map { (k, v) -> "$k|${v.first}|${v.second}" }.toSet()
+        }
+
         private const val NOTIFICATION_ID = 1
         private const val WORK = "alerts"
 

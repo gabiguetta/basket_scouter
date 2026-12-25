@@ -294,7 +294,24 @@ def sync(conn, owner: str, ops: list[dict]) -> dict:
     with conn:
         conn.execute("DELETE FROM shopping_ops WHERE applied_at < ?",
                      ((datetime.now() - timedelta(days=90)).isoformat(sep=" "),))
-    return {"items": items(conn, owner), "version": version(conn, owner), "ids": ids}
+    return {"items": items(conn, owner), "version": version(conn, owner), "ids": ids, "ask_receipt": ask_receipt(conn, owner)}
+
+
+ASK_RECEIPT = (5, 3, 12)    # this many lines ticked within 3 hours, for 12 hours: they were just shopping
+
+
+def ask_receipt(conn, owner: str, now: datetime | None = None) -> bool:
+    """Time to ask for the receipt: a shop's worth of ticks, and no receipt from either phone since."""
+    n, within, keep = ASK_RECEIPT
+    now = now or datetime.now()
+    ticks = [datetime.fromisoformat(r[0]) for r in conn.execute(
+        "SELECT updated_at FROM shopping_items WHERE owner = ? AND checked = 1 AND updated_at >= ? ORDER BY updated_at DESC",
+        (owner, (now - timedelta(hours=keep)).isoformat(sep=" "))).fetchall()]
+    trip = [t for t in ticks if ticks[0] - t <= timedelta(hours=within)]
+    if len(trip) < n:
+        return False
+    got = conn.execute("SELECT MAX(uploaded_at) FROM receipts WHERE device_id = ?", (owner,)).fetchone()[0]
+    return got is None or datetime.fromisoformat(got) < trip[-1]
 
 
 def _str(v) -> str | None:

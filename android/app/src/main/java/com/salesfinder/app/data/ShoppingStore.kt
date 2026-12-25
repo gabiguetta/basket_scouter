@@ -56,6 +56,8 @@ data class ListState(
     val pending: List<ListOp> = emptyList(),
     /** Ids lines had here before the server gave them theirs: an open dialog may still hold the old one. */
     val aliases: Map<Long, Long> = emptyMap(),
+    /** The server thinks they just finished shopping and there's no receipt yet. */
+    val askReceipt: Boolean = false,
 )
 
 /**
@@ -86,6 +88,8 @@ class ShoppingStore(
     var offline by mutableStateOf(false)
         private set
     var syncedAt by mutableStateOf(state.syncedAt)
+        private set
+    var askReceipt by mutableStateOf(state.askReceipt)
         private set
     val everSynced get() = syncedAt > 0
 
@@ -138,6 +142,7 @@ class ShoppingStore(
         items = view(s)
         waiting = s.pending.size
         syncedAt = s.syncedAt
+        askReceipt = s.askReceipt
     }
 
     /**
@@ -188,7 +193,7 @@ class ShoppingStore(
         synchronized(lock) {
             val known = sent.filter { it.kind == "add" }.mapNotNull { o -> r.ids[o.op]?.let { o.tmp to it } }
             val aliases = (state.aliases.toList() + known).takeLast(300).toMap()
-            update(ListState(r.items, r.version, now(), state.pending.drop(sent.size), aliases))
+            update(ListState(r.items, r.version, now(), state.pending.drop(sent.size), aliases, r.askReceipt))
             offline = false
         }
         return true

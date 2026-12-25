@@ -29,6 +29,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Link
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -85,7 +86,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ShoppingListScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, onPlan: () -> Unit) {
+fun ShoppingListScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, onReceipt: () -> Unit = {}, onPlan: () -> Unit) {
     val items = store.items
     var editing by remember { mutableStateOf<ShoppingItem?>(null) }
     val scope = rememberCoroutineScope()
@@ -157,6 +158,7 @@ fun ShoppingListScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, 
                             onClick = { editing = item })
                     }
                     if (open.isNotEmpty()) item(key = "trip") { TripCard(trip, onPlan) }
+                    if (done.isNotEmpty() && store.askReceipt) item(key = "receipt") { ReceiptPrompt(onReceipt) }
                     if (done.isNotEmpty()) {
                         item(key = "done") {
                             Text("נקנו (${done.size})", style = MaterialTheme.typography.labelLarge,
@@ -182,6 +184,22 @@ fun ShoppingListScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, 
             editing = null
             store.set(item.id, text = text.takeIf { it != item.text }, product = product, productName = productName,
                 unlink = unlink, qty = qty.takeIf { it != item.qty })
+        }
+    }
+}
+
+/** Right after shopping, while the receipt is still in hand. */
+@Composable
+private fun ReceiptPrompt(onReceipt: () -> Unit) {
+    Card(onClick = onReceipt, modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Filled.PhotoCamera, null)
+            Spacer(Modifier.width(12.dp))
+            Column {
+                Text("סיימתם? צלמו את הקבלה", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text("כך נדע מה אתם קונים ובכמה.", style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }

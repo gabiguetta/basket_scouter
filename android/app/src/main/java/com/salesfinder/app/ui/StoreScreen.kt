@@ -77,8 +77,10 @@ fun StoreScreen(
     val hideCheaper = rememberKept("hideCheaper") { HideHere() }
     HideDialogs(hideYours, client, favorites)
     HideDialogs(hideCheaper, client, favorites)
+    var stale by rememberKept("stale") { mutableStateOf(emptyList<com.salesfinder.app.data.StaleStore>()) }
     val yours by rememberLoadKept("yours", client, favorites, attempt = attempt) {
         (client ?: error("אין חיבור")).alerts(favorites).let { r ->
+            stale = r.staleStores
             r.personal to (r.stores.firstOrNull { it.chain == chain && it.storeId == storeId }?.alerts.orEmpty())
         }
     }
@@ -137,6 +139,7 @@ fun StoreScreen(
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
+            StaleNote(stale, Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
             LabelTabs(tab) {
                 LabelTab(if (yourCount != null) "שלכם ($yourCount)" else "שלכם", tab == 0) { chosen = 0 }
                 LabelTab("זול כאן", tab == 1) { chosen = 1 }
@@ -231,7 +234,7 @@ private fun YourProductsHere(
 ) {
     val scope = rememberCoroutineScope()
     if (!personal) {
-        Text("צלמו קבלה או הוסיפו מוצרים במסך \"המוצרים שלי\", ונראה כאן אילו מהם זולים בחנות הזו.",
+        Text("צלמו קבלה או הוסיפו מוצרים במסך \"הקניות שלנו\", ונראה כאן אילו מהם זולים בחנות הזו.",
             Modifier.padding(24.dp), style = MaterialTheme.typography.bodyLarge)
         return
     }

@@ -214,7 +214,7 @@ def lookup_name(market: Market, key: str) -> dict:
         "stores": sorted(stores, key=lambda s: s["effective_price"]),
         "not_carried_at": [{"chain": c, "store_id": s, "store": market.labels.get((c, s))}
                            for c, s in market.stores if (c, s) not in carried],
-        "stale_stores": [{"chain": c, "store_id": s} for c, s in market.stale],
+        "stale_stores": market.not_compared(),
         "note": None,
     }
 

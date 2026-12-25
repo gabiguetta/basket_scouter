@@ -142,6 +142,18 @@ fun ErrorBox(message: String, onRetry: () -> Unit) {
 
 // --- formatting ----------------------------------------------------------------
 
+/** "רמי לוי לא בהשוואה: ...": without it, another store would look like the cheapest. */
+internal fun staleText(stores: List<com.salesfinder.app.data.StaleStore>): String? = when (stores.size) {
+    0 -> null
+    1 -> stores[0].let { s -> "${shortName(s.store ?: s.chain)} לא בהשוואה: המחירים שלה לא התעדכנו" + (s.since?.let { " מאז ${shortDate(it)}" } ?: "") + "." }
+    else -> stores.joinToString(", ") { shortName(it.store ?: it.chain) } + " לא בהשוואה: המחירים שלהן לא התעדכנו."
+}
+
+@Composable
+fun StaleNote(stores: List<com.salesfinder.app.data.StaleStore>, modifier: Modifier = Modifier) {
+    staleText(stores)?.let { Text(it, modifier, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+}
+
 fun shekel(v: Double): String = "₪" + String.format(Locale.US, "%.2f", v)
 
 fun pct(v: Double): String = String.format(Locale.US, "%.0f%%", v)

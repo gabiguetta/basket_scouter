@@ -152,6 +152,7 @@ private fun ScanResultList(r: ScanResult, modifier: Modifier, onProduct: (String
                 }
             }
         }
+        if (r.staleStores.isNotEmpty()) item { StaleNote(r.staleStores) }
         fun title(p: com.salesfinder.app.data.StorePrice) = p.store ?: p.chain
         fun note(p: com.salesfinder.app.data.StorePrice) = if (p.match == "similar") "מוצר דומה: ${p.name ?: ""}" else null
         r.cheapest?.let { best ->
@@ -166,7 +167,7 @@ private fun ScanResultList(r: ScanResult, modifier: Modifier, onProduct: (String
         if (r.notCarriedAt.isNotEmpty()) {
             item {
                 Text(
-                    "לא נמכר ב: " + r.notCarriedAt.joinToString(", ") { it.store ?: it.chain },
+                    "לא מופיע במחירון של: " + r.notCarriedAt.joinToString(", ") { it.store ?: it.chain },
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp),
                 )
             }

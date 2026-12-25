@@ -228,7 +228,7 @@ private fun App(settings: Settings, openRoute: String?, onOpened: () -> Unit) {
                     onStockUp = { nav.navigate("stock-up") },
                 )
             }
-            composable("list") { ShoppingListScreen(api, store, favs, onPlan = { nav.navigate("list/plan") }) }
+            composable("list") { ShoppingListScreen(api, store, favs, onReceipt = ::openReceipt, onPlan = { nav.navigate("list/plan") }) }
             composable("list/plan") {
                 ShoppingPlanScreen(api, store, favs, onProduct = { code -> nav.navigate("product/$code") }) { nav.popBackStack() }
             }

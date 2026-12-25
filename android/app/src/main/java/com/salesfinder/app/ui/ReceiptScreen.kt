@@ -322,6 +322,21 @@ private fun PageThumb(index: Int, uri: Uri, onRemove: () -> Unit) {
     }
 }
 
+/** The receipt in one sentence, over the stores that sell at least half of it. Null when there's nothing clear
+ *  to say, or the receipt is older than two weeks: the comparison is with today's prices. */
+internal fun receiptBottomLine(r: ReceiptResult, today: java.time.LocalDate): String? {
+    val day = r.purchasedAt?.take(10)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() } ?: return null
+    if (day.isBefore(today.minusDays(14))) return null
+    val best = r.comparisons.filter { it.itemsMatched * 2 >= it.itemsTotal }.maxByOrNull { it.saving } ?: return null
+    val store = shortName(best.store ?: best.chain)
+    return when {
+        best.saving >= 5 -> (if (best.itemsMatched == best.itemsTotal) "כל ${best.itemsTotal} המוצרים" else "${best.itemsMatched} מתוך ${best.itemsTotal} המוצרים") +
+            " נמכרים גם ב$store, ושם הם עולים היום ${shekel(best.saving)} פחות."
+        best.saving <= 0 -> "על המוצרים שנמכרים גם בחנויות האחרות שלכם, לא הייתם משלמים פחות באף אחת מהן."
+        else -> null
+    }
+}
+
 @Composable
 fun ResultList(
     r: ReceiptResult,
@@ -331,6 +346,7 @@ fun ResultList(
     pendingLines: Set<Int> = emptySet(),
     onRetake: (() -> Unit)? = null,
 ) {
+    var showFew by rememberSaveable { mutableStateOf(false) }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (r.error != null || r.store == null) {
             item {
@@ -362,7 +378,23 @@ fun ResultList(
         if (r.comparisons.isEmpty()) {
             item { Text("אף אחד מהמוצרים לא נמצא בחנויות האחרות שלכם.") }
         }
-        items(r.comparisons, key = { "${it.chain}:${it.storeId}" }) { ComparisonCard(it) }
+        receiptBottomLine(r, java.time.LocalDate.now())?.let { line ->
+            item {
+                Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                    Text(line, Modifier.padding(16.dp), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        val (main, few) = r.comparisons.partition { it.itemsMatched * 2 >= it.itemsTotal }
+        items(main, key = { "${it.chain}:${it.storeId}" }) { ComparisonCard(it) }
+        if (few.isNotEmpty()) {
+            if (main.isNotEmpty()) item(key = "few") {
+                TextButton(onClick = { showFew = !showFew }) {
+                    Text(if (showFew) "פחות חנויות" else "עוד ${few.size} חנויות, עם פחות מחצי מהמוצרים".takeIf { few.size > 1 } ?: "עוד חנות, עם פחות מחצי מהמוצרים")
+                }
+            }
+            if (showFew || main.isEmpty()) items(few, key = { "${it.chain}:${it.storeId}" }) { ComparisonCard(it) }
+        }
         if (r.lines.isNotEmpty()) {
             item {
                 Column(Modifier.padding(top = 12.dp)) {

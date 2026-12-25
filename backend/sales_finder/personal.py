@@ -235,6 +235,7 @@ def _alert(market: Market, lst: Listing, p: UsualProduct | None, match: str, his
         "product": p.key if p else lst.gtin,
         "your_name": p.name if p else None,
         "times_bought": p.times if p else 0,
+        "last_bought": p.last_bought if p else None,
         "watched": p.watched if p else False,
         "match": match,
         "reasons": reasons,
@@ -302,10 +303,12 @@ def alerts(conn: sqlite3.Connection, everywhere: Market, market: Market, device:
         products = usual_products(conn, device, market.at)
     if not products:
         stores = generic_alerts(market, hidden=hidden)
-        return {"personal": False, "products": 0, "stores": stores, "stock_up": stock_up_picks(stores)}
+        return {"personal": False, "products": 0, "stores": stores, "stock_up": stock_up_picks(stores),
+                "stale_stores": market.not_compared()}
     stores = [{**s, "alerts": [a for a in s["alerts"] if not hidden.alert(a)]}
               for s in personal_alerts(everywhere, market, products)]
-    return {"personal": True, "products": len(products), "stores": stores, "stock_up": stock_up_picks(stores)}
+    return {"personal": True, "products": len(products), "stores": stores, "stock_up": stock_up_picks(stores),
+            "stale_stores": market.not_compared()}
 
 
 def stock_up_picks(stores: list[dict], top: int = STOCK_UP_TOP) -> list[dict]:
