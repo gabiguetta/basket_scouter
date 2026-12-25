@@ -157,7 +157,7 @@ private fun App(settings: Settings, openRoute: String?, onOpened: () -> Unit) {
     androidx.compose.runtime.LaunchedEffect(api) {
         lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { HouseholdSync.pull(api, settings, currentFavs) }
     }
-    androidx.compose.runtime.LaunchedEffect(favs, HouseholdSync.status?.inHousehold) { HouseholdSync.push(api, favs) }
+    androidx.compose.runtime.LaunchedEffect(favs) { HouseholdSync.push(api, favs) }
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val current = tabOf(backStack?.destination?.route)

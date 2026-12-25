@@ -44,3 +44,51 @@ def test_older_snapshot_does_not_touch_intervals(conn):
     snap(conn, "2026-01-02", {"A": 10})
     snap(conn, "2026-01-01", {"A": 99})
     assert history(conn, "A") == [(10.0, "2026-01-02", "2026-01-02")]
+
+
+# --- files that must not be believed ---------------------------------------------------
+
+BIG = {f"I{n}": 10 + n % 7 for n in range(600)}
+
+
+def test_free_items_are_skipped(conn):
+    snap(conn, "2026-01-01", {"A": 10, "B": 0})
+    assert history(conn, "A") and not history(conn, "B")
+
+
+def test_a_cut_off_file_is_refused(conn):
+    snap(conn, "2026-01-01", BIG)
+    with pytest.raises(ValueError, match="only 200"):
+        snap(conn, "2026-01-02", dict(list(BIG.items())[:200]))
+    snap(conn, "2026-01-03", BIG)                         # the next good file goes on as if nothing happened
+    assert history(conn, "I5") == [(15.0, "2026-01-01", "2026-01-03")]
+
+
+def test_a_file_in_agorot_is_refused(conn):
+    snap(conn, "2026-01-01", BIG)
+    with pytest.raises(ValueError, match="at once"):
+        snap(conn, "2026-01-02", {k: v * 100 for k, v in BIG.items()})
+    snap(conn, "2026-01-03", {k: v * 1.1 for k, v in BIG.items()})      # everything 10% up is possible
+
+
+def test_item_taken_out_of_a_running_promotion(conn):
+    from israeli_prices import PromoFile, Promotion, PromotionItem
+    from sales_finder.load import _load_promos
+
+    def promo(taken, codes):
+        with conn:
+            _load_promos(conn, "c", "1", PromoFile(promotions=[Promotion(
+                promotion_id="P", items=[PromotionItem(item_code=c) for c in codes])]), taken)
+
+    def current():
+        return {r[0] for r in conn.execute(
+            "SELECT item_code FROM promotion_items pi JOIN promotions p USING (chain, store_id, promotion_id)"
+            " WHERE pi.last_seen = p.last_seen")}
+
+    promo("2026-01-01", "AB")
+    promo("2026-01-02", "B")
+    assert current() == {"B"}
+    promo("2026-01-01", "AB")            # an older file read later changes nothing
+    assert current() == {"B"}
+    promo("2026-01-03", "AB")
+    assert current() == {"A", "B"}

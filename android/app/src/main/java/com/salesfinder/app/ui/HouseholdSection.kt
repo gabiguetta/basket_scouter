@@ -121,7 +121,10 @@ fun HouseholdSection(api: Api?, store: ShoppingStore, favorites: Set<String>, se
                 }
             } else if (status != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(enabled = !busy, onClick = { run { client -> invite = client.householdInvite() } }) {
+                    Button(enabled = !busy, onClick = { run { client ->
+                        invite = client.householdInvite()
+                        HouseholdSync.pull(client, settings, favorites)      // shares this phone's stores before the other one joins
+                    } }) {
                         Text(if (status.inHousehold) "קוד לטלפון נוסף" else "יצירת קוד לשיתוף")
                     }
                     if (!status.inHousehold) {

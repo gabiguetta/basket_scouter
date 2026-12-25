@@ -41,13 +41,17 @@ def group_key(name: str) -> str:
     return " ".join(_stem(t) for t in name_key(name).split())
 
 
+MIN_PRICE = 0.30
+
+
 def _index(market: Market) -> list[tuple[str, tuple[str, ...], tuple[str, ...], Listing]]:
     idx = market.memo.get("search_index")
     if idx is None:
         idx = []
         for key in market.stores:
             for l in market.listings[key].values():
-                if l.name and not market.is_suspect(l):
+                # Coupons, bags and till codes are listed at a few agorot, without a barcode
+                if l.name and not market.is_suspect(l) and (l.gtin or l.regular >= MIN_PRICE):
                     toks = shopping._tokens(l.name.translate(_SPLIT), same=False)
                     stems = tuple(_stem(t) for t in toks)
                     idx.append((" ".join(toks + stems), toks, stems, l))

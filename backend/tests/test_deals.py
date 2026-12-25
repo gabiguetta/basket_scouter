@@ -277,3 +277,28 @@ def test_a_store_whose_prices_stopped_is_named(conn):
     conn.commit()
     m = Market(conn, stores=[TargetStore("a", "1", "A"), TargetStore("b", "1", "B"), TargetStore("new", "1", "NEW")], at=TODAY)
     assert [(s["store"], s["since"][:10]) for s in m.not_compared()] == [("B", day(5)[:10])]      # NEW has no prices yet at all
+
+
+def test_item_dropped_from_a_promotion_costs_the_shelf_price(conn):
+    m = build(conn, a_promo=7.0)
+    assert m.listings[("a", "1")][GTIN13].effective == 7.0
+    conn.execute("UPDATE promotion_items SET last_seen = ?", (day(1),))
+    assert Market(conn, stores=STORES, at=TODAY).listings[("a", "1")][GTIN13].effective == 10.0
+
+
+def test_offers_from_an_old_file_are_ignored(conn):
+    build(conn, a_promo=7.0)
+    conn.execute("UPDATE snapshots SET taken_at = ? WHERE kind = 'promo'", (day(20),))
+    conn.execute("UPDATE promotions SET last_seen = ?", (day(20),))
+    assert Market(conn, stores=STORES, at=TODAY).listings[("a", "1")][GTIN13].effective == 10.0
+
+
+def test_an_absurd_price_is_not_the_cheapest(conn):
+    stores = STORES + [TargetStore("c", "3", "Store C")]
+    build(conn)
+    add_item(conn, "c", GTIN13, "במבה נוגט אסם", "0" + GTIN13)
+    add_snapshots(conn, "c", "3", [0])
+    add_price(conn, "c", "3", GTIN13, 0.01, 0, 0)
+    m = Market(conn, stores=stores, at=TODAY)
+    assert m.is_suspect(m.listings[("c", "3")][GTIN13])
+    assert [o.chain for o in m.comparable(m.listings[("a", "1")][GTIN13])] == ["b"]

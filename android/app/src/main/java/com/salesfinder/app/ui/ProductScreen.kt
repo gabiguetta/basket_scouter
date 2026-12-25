@@ -118,6 +118,7 @@ private fun ScanResultList(r: ScanResult, modifier: Modifier, onProduct: (String
                 val why = when {
                     r.barcode.kind == "invalid" -> "הברקוד לא נקרא נכון (${r.barcode.error ?: ""}). נסו לסרוק שוב."
                     r.note != null -> "תווית מחיר של החנות (מוצר שקיל) - אין לה מחיר להשוואה בין חנויות."
+                    r.staleStores.isNotEmpty() -> "לא מצאנו את המוצר, אבל חסרים לנו מחירים. " + staleText(r.staleStores)
                     else -> "המוצר לא נמצא באף אחת מהחנויות שלכם."
                 }
                 Text(why, style = MaterialTheme.typography.bodyLarge)

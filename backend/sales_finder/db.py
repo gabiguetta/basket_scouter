@@ -112,6 +112,7 @@ CREATE TABLE IF NOT EXISTS promotion_items (
     discounted_price_per_unit   REAL,
     group_id                    INTEGER,
     min_purchase_amount         REAL,
+    last_seen                   TEXT,   -- the last file that had this item in the promotion
     PRIMARY KEY (chain, store_id, promotion_id, item_code)
 );
 CREATE INDEX IF NOT EXISTS promotion_items_item ON promotion_items (chain, store_id, item_code);
@@ -180,7 +181,7 @@ CREATE TABLE IF NOT EXISTS loaded_files (
 
 def connect(path: Path = DB_PATH, check_same_thread: bool = True) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path, check_same_thread=check_same_thread)
+    conn = sqlite3.connect(path, check_same_thread=check_same_thread, timeout=30)
     conn.row_factory = sqlite3.Row
     _migrate(conn)
     conn.executescript(SCHEMA)
@@ -207,6 +208,13 @@ def _migrate(conn: sqlite3.Connection) -> None:
     if receipt_cols and "receipt_no" not in receipt_cols:
         with conn:
             conn.execute("ALTER TABLE receipts ADD COLUMN receipt_no TEXT")
+    promo_cols = {r[1] for r in conn.execute("PRAGMA table_info(promotion_items)")}
+    if promo_cols and "last_seen" not in promo_cols:
+        with conn:
+            conn.execute("ALTER TABLE promotion_items ADD COLUMN last_seen TEXT")
+            conn.execute("""UPDATE promotion_items SET last_seen = (
+                SELECT p.last_seen FROM promotions p WHERE p.chain = promotion_items.chain
+                   AND p.store_id = promotion_items.store_id AND p.promotion_id = promotion_items.promotion_id)""")
 
 
 def _migrate_receipts_v2(conn: sqlite3.Connection) -> None:

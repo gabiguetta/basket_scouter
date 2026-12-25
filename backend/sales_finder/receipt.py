@@ -24,7 +24,7 @@ import logging
 import re
 import statistics
 from dataclasses import asdict, dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from difflib import SequenceMatcher
 from functools import lru_cache
 
@@ -102,8 +102,9 @@ _AMOUNT = re.compile(r"^-?\d{1,4}\.\d{2}-?$")
 # The "x" may be read twice ("2 x × 6.90").
 _WEIGHT = re.compile(r"(\d{1,3}\.\d{1,3})\s*(?:[xX×*%]\s*)+(\d{1,4}\.\d{2})")
 _UNITS = re.compile(r"(?<![\d.])(\d{1,3})\s+(?:[xX×*%]\s+)+(\d{1,4}\.\d{2})")     # "2 x 14.50"
+_THOUSANDS = re.compile(r"^(-?\d),(\d{3}\.\d{2}-?)$")          # "1,250.50"
 _COMMA_DECIMAL = re.compile(r"^(-?\d{1,4}),(\d{2}-?)$")   # "7,90" read for "7.90"
-_DATE = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4}|\d{2})(?![\d/])")
+_DATE = re.compile(r"(?<![\d/.])(\d{1,2})[/.](\d{1,2})[/.](\d{4}|\d{2})(?![\d/.])")
 _TIME = re.compile(r"(\d{1,2}):(\d{2})")
 _SHORT_CODE = re.compile(r"^\d{1,6}$")
 _INNER_CODE = re.compile(r"^\d{2,7}$")       # a short code in the middle column, left of the name
@@ -112,21 +113,27 @@ _GTIN_LENGTHS = {8, 12, 13, 14}
 
 
 def _fix_digits(tok: str) -> str:
-    tok = _COMMA_DECIMAL.sub(r"\1.\2", tok)
+    tok = _COMMA_DECIMAL.sub(r"\1.\2", _THOUSANDS.sub(r"\1\2", tok))
     digits = sum(c.isdigit() for c in tok)
     if len(tok) >= 4 and digits / len(tok) >= 0.7:
         return tok.translate(_DIGIT_LOOKALIKES)
     return tok
 
 
+MAX_AGE = timedelta(days=3 * 365)
+
+
 def parse_when(date: re.Match, time: re.Match | None) -> str | None:
-    """A _DATE match (day/month/year, the year in 2 or 4 digits) and a _TIME match as an ISO string."""
+    """A _DATE match (day/month/year, the year in 2 or 4 digits) and a _TIME match as an ISO string.
+    None for a date no purchase could have: a card's expiry, a misread year."""
     day, month, year = (int(g) for g in date.groups())
     try:
-        return datetime(year + 2000 if year < 100 else year, month, day,
-                        int(time.group(1)) if time else 0, int(time.group(2)) if time else 0).isoformat(sep=" ")
+        when = datetime(year + 2000 if year < 100 else year, month, day,
+                        int(time.group(1)) if time else 0, int(time.group(2)) if time else 0)
     except ValueError:
         return None
+    now = datetime.now()
+    return when.isoformat(sep=" ") if now - MAX_AGE <= when <= now + timedelta(days=1) else None
 
 
 @dataclass
@@ -289,6 +296,7 @@ def _parse(boxes: list[Box]) -> ParsedReceipt:
     purchased_at = None
     amounts_after_items: list[float] = []
     receipt_no, lone_number, printed_items, total_label = None, None, None, False
+    charges = 0.0                    # discounts on the whole receipt (negative)
     ended = False                    # past the total: card and tax numbers, no more items
 
     for row in rows:
@@ -316,8 +324,8 @@ def _parse(boxes: list[Box]) -> ParsedReceipt:
             total_label = True
         if lines and (to_pay or "סוףהזמנה" in rtl):
             ended = True
-        if purchased_at is None and (d := _DATE.search(text)):
-            purchased_at = parse_when(d, _TIME.search(text))
+        if purchased_at is None:
+            purchased_at = next((w for d in _DATE.finditer(text) if (w := parse_when(d, _TIME.search(text)))), None)
 
         amounts = [float(t.strip("-")) * (-1 if "-" in t else 1) for t, _, _ in toks if _AMOUNT.match(t)]
         gtins = [t for t, _, _ in toks if len(t) in _GTIN_LENGTHS and t.isdigit() and to_gtin14(t)]
@@ -372,6 +380,10 @@ def _parse(boxes: list[Box]) -> ParsedReceipt:
         # Discount or packaging credit: applies to the item above. Its text may start on the row before.
         if lines and (off := next((a for a in amounts if a < 0), None)) is not None:
             last = lines[-1]
+            if any(w.startswith("קופון") for w in words) or -off > (last.total or 0) + 0.02 and not last.flags:
+                charges = round(charges + off, 2)       # off the whole receipt, not off the item above
+                tare = None
+                continue
             last.total = round((last.total or 0) + off, 2)
             last.flags.append(f"discount:{off}")
             if tare and last.weight_kg and abs(-off - tare[0] * tare[1]) <= 0.02:
@@ -399,7 +411,7 @@ def _parse(boxes: list[Box]) -> ParsedReceipt:
         lines.append(pending)
 
     receipt = ParsedReceipt(lines, purchased_at, None, trailing_amounts=amounts_after_items,
-                            receipt_no=receipt_no, printed_items=printed_items, total_label_seen=total_label)
+                            receipt_no=receipt_no, printed_items=printed_items, total_label_seen=total_label, charges=charges)
     _settle_total(receipt)
     return receipt
 
@@ -494,7 +506,7 @@ def merge_parts(parts: list[ParsedReceipt]) -> ParsedReceipt:
     # (photos overlap their neighbour, not earlier ones).
     candidates = [_overlaps(prev.lines, nxt.lines) for prev, nxt in zip(parts, parts[1:])]
     trailing = parts[-1].trailing_amounts
-    charges = round(sum(p.charges for p in parts), 2)
+    charges = round(sum({p.charges for p in parts}), 2)   # a set: photos overlap, so a discount may be in two
     best = tuple(c[0] for c in candidates)                 # largest overlap everywhere
     for choice in itertools.islice(itertools.product(*candidates), 256):
         total = round(sum(l.total or 0 for l in build(choice)) + charges, 2)
@@ -671,16 +683,20 @@ def analyze(market: Market, receipt: ParsedReceipt, store: StoreKey | None = Non
     return result
 
 
-def _same_receipt(r: ParsedReceipt, row) -> bool:
+def _same_receipt(r: ParsedReceipt, row, saved_codes) -> bool:
     """Is a saved receipt (same device and store) this one, photographed again?
     The receipt number decides when both have one. Otherwise the purchase minute;
-    or, same day and same total (the time may be misread); or, with no date, the total."""
+    or, same day and same total (the time may be misread); or, with no date, the total
+    and most of the products (`saved_codes`: the saved receipt's item codes, read when needed)."""
     if r.receipt_no and row["receipt_no"]:
         return r.receipt_no == row["receipt_no"]
     same_total = r.total is not None and row["total"] is not None and abs(r.total - row["total"]) <= 0.01
     if r.purchased_at and row["purchased_at"]:
         return r.purchased_at == row["purchased_at"] or (r.purchased_at[:10] == row["purchased_at"][:10] and same_total)
-    return same_total
+    if not same_total:
+        return False
+    mine, saved = {l.code for l in r.lines}, saved_codes(row["id"])
+    return not mine or not saved or len(mine & saved) >= 0.5 * min(len(mine), len(saved))
 
 
 def save(conn, receipt: ParsedReceipt, store: StoreKey, device_id: str | None = None) -> tuple[int, dict | None]:
@@ -699,7 +715,10 @@ def save(conn, receipt: ParsedReceipt, store: StoreKey, device_id: str | None = 
                ORDER BY device_id IS NULL, id DESC""",
             (*store, device_id),
         ).fetchall()
-        row = next((r for r in rows if _same_receipt(receipt, r)), None)
+        def codes(rid: int) -> set[str]:
+            return {r[0] for r in conn.execute("SELECT item_code FROM receipt_lines WHERE receipt_id = ?", (rid,))}
+
+        row = next((r for r in rows if _same_receipt(receipt, r, codes)), None)
         if row is not None:
             better = (receipt.complete and not row["complete"]) or (
                 bool(receipt.complete) == bool(row["complete"]) and len(receipt.lines) > (row["n_lines"] or 0))

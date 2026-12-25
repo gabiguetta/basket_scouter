@@ -17,7 +17,8 @@ object HouseholdSync {
         val st = runCatching { api.household() }.getOrNull() ?: return
         status = st
         val shared = st.stores?.toSet()
-        if (st.inHousehold && shared != null && shared.isNotEmpty() && shared != favorites) settings.setFavorites(shared)
+        if (shared.isNullOrEmpty()) push(api, favorites)       // a new household: its first list is this phone's
+        else if (st.inHousehold && shared != favorites) settings.setFavorites(shared)
     }
 
     /** Push this phone's store list after the user changed it. */

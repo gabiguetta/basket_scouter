@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import sqlite3
+import statistics
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -95,9 +96,31 @@ def _load_stores(conn, chain: str, sf: StoresFile, taken: str) -> int:
     return len(rows)
 
 
-def _load_prices(conn, chain: str, store_id: str, pf: PriceFile, taken: str) -> int:
-    items = {i.item_code: i for i in pf.items if i.price is not None}  # last row wins on dupes
+MIN_SHARE = 0.5         # of the previous file's items
+MAX_JUMP = 2.0          # median price change between two files, either way
 
+
+def _check_plausible(conn, chain: str, store_id: str, items: dict, taken: str) -> None:
+    """Refuse a cut-off file or one in other units (agorot): the store keeps its last good prices, and
+    goes stale if it stays that way."""
+    prev = _latest_snapshot(conn, chain, store_id, "price")
+    if prev is None or taken <= prev:
+        return
+    old = dict(conn.execute("SELECT item_code, price FROM price_history WHERE chain=? AND store_id=? AND last_seen=?",
+                            (chain, store_id, prev)).fetchall())
+    if len(old) < 500:
+        return
+    if len(items) < MIN_SHARE * len(old):
+        raise ValueError(f"only {len(items)} priced items, {len(old)} in the previous file")
+    ratios = [float(i.price) / old[c] for c, i in items.items() if old.get(c)]
+    if ratios and not 1 / MAX_JUMP <= statistics.median(ratios) <= MAX_JUMP:
+        raise ValueError(f"prices changed x{statistics.median(ratios):.2f} at once")
+
+
+def _load_prices(conn, chain: str, store_id: str, pf: PriceFile, taken: str) -> int:
+    items = {i.item_code: i for i in pf.items if i.price is not None and i.price > 0}  # last row wins on dupes
+
+    _check_plausible(conn, chain, store_id, items, taken)
     conn.executemany(
         """INSERT INTO items VALUES (?,?,?,?,?,?,?,?,?,?,?)
            ON CONFLICT (chain, item_code) DO UPDATE SET
@@ -150,6 +173,7 @@ def _load_prices(conn, chain: str, store_id: str, pf: PriceFile, taken: str) -> 
 
 def _load_promos(conn, chain: str, store_id: str, pf: PromoFile, taken: str) -> int:
     n = 0
+    older = taken < (_latest_snapshot(conn, chain, store_id, "promo") or "")     # must not undo a newer file
     for p in pf.promotions:
         conn.execute(
             """INSERT INTO promotions VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
@@ -171,12 +195,15 @@ def _load_promos(conn, chain: str, store_id: str, pf: PromoFile, taken: str) -> 
              _f(p.min_purchase_amount), p.remarks, p.additional_restrictions, taken, taken),
         )
         conn.executemany(
-            "INSERT OR REPLACE INTO promotion_items VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            f"""INSERT OR {'IGNORE' if older else 'REPLACE'} INTO promotion_items
+                (chain, store_id, promotion_id, item_code, gtin, is_gift_item, reward_type, min_qty, max_qty,
+                 discount_rate, discounted_price, discounted_price_per_unit, group_id, min_purchase_amount, last_seen)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             [
                 (chain, store_id, p.promotion_id, i.item_code, i.gtin, _b(i.is_gift_item),
                  i.reward_type, _f(i.min_qty), _f(i.max_qty), _f(i.discount_rate),
                  _f(i.discounted_price), _f(i.discounted_price_per_unit), i.group_id,
-                 _f(i.min_purchase_amount))
+                 _f(i.min_purchase_amount), taken)
                 for i in p.items
             ],
         )

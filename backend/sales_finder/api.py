@@ -160,7 +160,7 @@ def _targets(stores: str | None) -> list[TargetStore]:
         wanted.add((chain, norm_store(sid)))
     picked = [t for t in targets if (t.chain, norm_store(t.store_id)) in wanted]
     unknown = wanted - {(t.chain, norm_store(t.store_id)) for t in picked}
-    if unknown:
+    if unknown and not picked:
         raise HTTPException(404, f"unknown stores: {sorted(unknown)}")
     return picked
 
@@ -231,8 +231,10 @@ def _owner_of(device: str | None = RawDevice) -> str | None:
     if not device:
         return None
     if device not in _owners:
-        _owners[device] = _with_conn(lambda c: household.owner(c, device))
-    return _owners[device]
+        with _lock:      # read and remembered together, or a join in between would be forgotten
+            _owners[device] = owner = _with_conn(lambda c: household.owner(c, device))
+        return owner
+    return _owners.get(device) or _with_conn(lambda c: household.owner(c, device))
 
 
 Device = Depends(_owner_of)

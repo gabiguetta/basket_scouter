@@ -14,6 +14,7 @@ Promotion semantics were derived from the live feeds (2026-12-23):
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from dataclasses import asdict, dataclass
 
 # Club ids are free text per chain: "0", "0 - כלל הלקוחות", "0=אין" all mean everyone.
@@ -181,6 +182,7 @@ def per_unit(price: float | None, quantity: float | None, unit_qty: str | None,
 
 # --- product names -------------------------------------------------------------
 
+@lru_cache(maxsize=100_000)
 def _trigrams(name: str | None) -> set[str]:
     s = re.sub(r"[^\w\s]|_|\d+", " ", name or "")
     s = " " + " ".join(w for w in s.split() if len(w) > 1) + " "

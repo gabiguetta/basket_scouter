@@ -29,7 +29,7 @@ from israeli_prices import to_gtin14
 from . import categories
 from .config import TargetStore, load_targets
 from .load import maker, norm_store
-from .pricing import Offer, is_general_club, name_similarity, needs_card, offer_conditions, offer_limits, per_unit, promo_unit_price
+from .pricing import _trigrams, Offer, is_general_club, name_similarity, needs_card, offer_conditions, offer_limits, per_unit, promo_unit_price
 
 HISTORY_WINDOW_DAYS = 90
 HISTORY_DROP = 0.10           # "10% below the 90-day median"
@@ -47,6 +47,7 @@ RANK_ANCHOR_BOOST = 1.2
 LEAD_MIN_OTHER_CHAINS = 2       # the product is also sold by at least 2 other chains
 COLLISION_MAX_NAME_SIM = 0.1  # see Market._find_code_collisions
 COLLISION_PRICE_RATIO = 2.5
+ABSURD = 0.15                 # under this part of the other chains' median: a data error, not a price
 
 
 StoreKey = tuple[str, str]    # (chain, normalized store id)
@@ -99,8 +100,8 @@ class Market:
         targets = stores if stores is not None else load_targets()
         self.labels: dict[StoreKey, str] = {(t.chain, norm_store(t.store_id)): t.label for t in targets}
         self.price_snapshot = self._latest("price")
-        self.promo_snapshot = self._latest("promo")
         stale_before = (self.at - timedelta(days=STALE_AFTER_DAYS)).isoformat(sep=" ")
+        self.promo_snapshot = {k: t for k, t in self._latest("promo").items() if t >= stale_before}
         self.stores: list[StoreKey] = [
             k for k in self.labels if self.price_snapshot.get(k, "") >= stale_before
         ]
@@ -110,6 +111,7 @@ class Market:
         self._load()
         self.unreliable_units = self._find_unreliable_unit_chains()
         self.suspect = self._find_code_collisions()
+        _trigrams.cache_clear()      # ~100 MB, needed only while comparing names
 
     def not_compared(self) -> list[dict]:
         """The user's stores whose price file stopped arriving: out of every comparison, so without
@@ -130,7 +132,10 @@ class Market:
                 others = [o for o in group if o.chain != lst.chain]
                 if not others:
                     continue
-                if max(name_similarity(lst.name, o.name) for o in others) >= COLLISION_MAX_NAME_SIM:
+                if len({o.chain for o in others}) >= 2 and lst.regular < ABSURD * statistics.median(o.regular for o in others):
+                    out.add((lst.chain, lst.store_id, lst.item_code))
+                    continue
+                if max(name_similarity(lst.name, n) for n in {o.name for o in others}) >= COLLISION_MAX_NAME_SIM:
                     continue
                 ratio = lst.regular / statistics.median(o.regular for o in others)
                 if ratio > COLLISION_PRICE_RATIO or ratio < 1 / COLLISION_PRICE_RATIO:
@@ -185,7 +190,7 @@ class Market:
                           i.unit_qty, i.is_weighted
                    FROM price_history ph
                    LEFT JOIN items i ON i.chain = ph.chain AND i.item_code = ph.item_code
-                   WHERE ph.chain=? AND ph.store_id=? AND ph.last_seen=?""",
+                   WHERE ph.chain=? AND ph.store_id=? AND ph.last_seen=? AND ph.price > 0""",
                 (chain, store_id, self.price_snapshot[key]),
             )
             listings = self.listings[key]
@@ -212,6 +217,8 @@ class Market:
                FROM promotion_items pi
                JOIN promotions p USING (chain, store_id, promotion_id)
                WHERE p.chain=? AND p.store_id=? AND p.last_seen=?
+                 -- not items the chain has since taken out of a running promotion
+                 AND COALESCE(pi.last_seen, p.last_seen) >= p.last_seen
                  AND (p.start_time IS NULL OR p.start_time <= ?)
                  AND (p.end_time IS NULL OR p.end_time >= ? OR p.end_time = ?)""",
             # "until 23/12 00:00" is through the 23rd: the chains still publish those that morning
@@ -495,7 +502,7 @@ def daily_effective_prices(conn: sqlite3.Connection, chain: str, store_id: str,
     promo_filter = item_filter.replace("ph.", "pi.")
     promos: dict[str, list[tuple]] = defaultdict(list)
     for row in conn.execute(
-        f"""SELECT pi.item_code, p.first_seen, p.last_seen, p.start_time, p.end_time, p.club_id,
+        f"""SELECT pi.item_code, p.first_seen, MIN(p.last_seen, COALESCE(pi.last_seen, p.last_seen)), p.start_time, p.end_time, p.club_id,
                    p.is_coupon, p.description,
                    COALESCE(pi.reward_type, p.reward_type), COALESCE(pi.min_qty, p.min_qty),
                    COALESCE(pi.discounted_price, p.discounted_price),

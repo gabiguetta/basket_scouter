@@ -13,6 +13,8 @@ Grocery deals app for Givat Shmuel and the area, built on Israel's price-transpa
 ```
 
 Stores are listed in `backend/stores.toml`. Raw files go to `data/raw/` and the database to `data/prices.db`.
+A copy is kept in `data/backups/` after each load (last 7 days). To restore one: stop the "SalesFinder API server" task,
+delete `data/prices.db-wal` and `data/prices.db-shm`, copy the backup over `data/prices.db`, start the task.
 
 ## Android app (`android/`)
 

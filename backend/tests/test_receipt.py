@@ -335,3 +335,62 @@ def test_a_shortened_code_finds_the_price_file_item(tmp_path):
     r = ParsedReceipt([Line("104", weight_kg=0.7, unit_price=7.9, total=5.56), Line("999", qty=1, total=1.0)], None, 6.56)
     use_file_codes(m, r, ("rl", "34"))
     assert [l.code for l in r.lines] == ["7290000000104", "999"]
+
+
+# --- odd rows (made up, no real sample yet) ---------------------------------------------
+
+BAMBA = "7290000066318"
+
+
+def read(*rows):
+    return parse_boxes([Box(t, x, x + len(t) * 10, i * 30, i * 30 + 20) for i, r in enumerate(rows) for t, x in r])
+
+
+def item(code, price):
+    return [(price, 20), ("חלב", 300), (code, 600)]
+
+
+def total(t):
+    return [(t, 20), ('סה"כ', 300)]
+
+
+def when(days_ago):
+    from datetime import timedelta
+    return datetime.now() - timedelta(days=days_ago)
+
+
+@pytest.mark.parametrize("fmt", ["%d/%m/%Y", "%d.%m.%Y", "%d/%m/%y"])
+def test_date_formats(fmt):
+    d = when(3)
+    r = read([(d.strftime(fmt), 300)], item(MILK, "7.10"), total("7.10"))
+    assert r.purchased_at[:10] == f"{d:%Y-%m-%d}"
+
+
+def test_a_date_no_purchase_could_have_is_skipped():
+    d = when(3)
+    r = read([("תוקף", 400), (when(-900).strftime("%d/%m/%Y"), 300)], [(d.strftime("%d/%m/%Y"), 300)], item(MILK, "7.10"), total("7.10"))
+    assert r.purchased_at[:10] == f"{d:%Y-%m-%d}"
+
+
+def test_total_with_a_thousands_comma():
+    r = read(item(MILK, "600.00"), item(BAMBA, "650.50"), total("1,250.50"), [("190.75", 20), ('מע"מ', 300)])
+    assert r.total == 1250.50 and r.complete
+
+
+def test_a_coupon_comes_off_the_receipt_not_off_the_last_item():
+    r = read(item(MILK, "7.10"), item(BAMBA, "12.90"), [("-10.00", 20), ("קופון", 300)], total("10.00"))
+    assert [l.total for l in r.lines] == [7.10, 12.90] and r.complete
+    r = read(item(MILK, "17.10"), item(BAMBA, "2.90"), [("-10.00", 20), ("הנחה", 300)], total("10.00"))
+    assert [l.total for l in r.lines] == [17.10, 2.90] and r.complete       # more than the item costs
+    r = read(item(MILK, "7.10"), item(BAMBA, "12.90"), [("-3.00", 20), ("הנחה", 300)], total("17.00"))
+    assert [l.total for l in r.lines] == [7.10, 9.90] and r.complete
+
+
+def test_two_undated_receipts_with_the_same_total_are_both_kept(market):
+    _, conn = market
+    key = ("super-bareket", "9")
+    a = read(item(MILK, "7.10"), item(BAMBA, "12.90"), total("20.00"))
+    b = read(item("7290000072623", "10.00"), item("7290100687109", "10.00"), total("20.00"))
+    first, second = save(conn, a, key, "d")[0], save(conn, b, key, "d")[0]
+    assert first != second
+    assert save(conn, a, key, "d")[0] == first

@@ -18,6 +18,27 @@ import sys
 from .config import DATA_DIR
 
 
+def _full_speed() -> None:
+    """Task Scheduler starts us below normal priority, and Windows 11 slows windowless programs down
+    ("efficiency mode"): together that made rebuilding prices take ~33 s instead of ~5."""
+    if sys.platform != "win32":
+        return
+    import ctypes
+    from ctypes import wintypes
+
+    class PowerThrottling(ctypes.Structure):
+        _fields_ = [("version", wintypes.ULONG), ("control", wintypes.ULONG), ("state", wintypes.ULONG)]
+
+    k = ctypes.WinDLL("kernel32")
+    k.GetCurrentProcess.restype = wintypes.HANDLE
+    k.SetPriorityClass.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    k.SetProcessInformation.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD]
+    me = k.GetCurrentProcess()
+    k.SetPriorityClass(me, 0x20)                                # NORMAL_PRIORITY_CLASS
+    off = PowerThrottling(1, 1, 0)                              # execution-speed throttling: controlled by us, off
+    k.SetProcessInformation(me, 4, ctypes.byref(off), ctypes.sizeof(off))    # ProcessPowerThrottling
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="sales_finder")
     p.add_argument("command", choices=["collect", "load", "run", "scan", "deals", "serve"])
@@ -63,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
 
         if sys.stderr is None:   # started windowless (pythonw from Task Scheduler): uvicorn logs to stderr
             sys.stdout = sys.stderr = open(DATA_DIR / "server.log", "a", encoding="utf-8", buffering=1)
+        _full_speed()
         # Keep idle connections longer than Tailscale's relay does, so it never reuses one just closed (502)
         uvicorn.run("sales_finder.api:app", host=args.host, port=args.port, timeout_keep_alive=120)
         return 0
