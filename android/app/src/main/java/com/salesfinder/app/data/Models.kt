@@ -670,6 +670,8 @@ data class ShoppingPlan(
     val best: PlanStore? = null,
     val trip: PlanTrip? = null,
     val unmatched: List<String> = emptyList(),
+    /** Stores left out: their prices stopped arriving. */
+    @SerialName("stale_stores") val staleStores: List<StaleStore> = emptyList(),
 )
 
 @Serializable

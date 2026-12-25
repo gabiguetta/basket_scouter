@@ -94,6 +94,7 @@ private fun PlanList(plan: ShoppingPlan, modifier: Modifier, onProduct: (String)
     }
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp)) {
         if (plan.stores.any { it.itemsFound > 0 }) item(key = "bottom-line") { BottomLineCard(plan) }
+        if (plan.staleStores.isNotEmpty()) item(key = "stale") { StaleNote(plan.staleStores, Modifier.padding(top = 8.dp)) }
         if (plan.unmatched.isNotEmpty()) item(key = "unmatched") {
             Text("לא מצאנו באף חנות, ולכן לא נספר: ${plan.unmatched.joinToString(", ")}", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))

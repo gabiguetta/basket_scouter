@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 import sqlite3
 import statistics
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 
@@ -98,6 +98,7 @@ def _load_stores(conn, chain: str, sf: StoresFile, taken: str) -> int:
 
 MIN_SHARE = 0.5         # of the previous file's items
 MAX_JUMP = 2.0          # median price change between two files, either way
+INSIST_DAYS = 3         # after refusing files for this long (the store is stale by then), believe them
 
 
 def _check_plausible(conn, chain: str, store_id: str, items: dict, taken: str) -> None:
@@ -106,6 +107,8 @@ def _check_plausible(conn, chain: str, store_id: str, items: dict, taken: str) -
     prev = _latest_snapshot(conn, chain, store_id, "price")
     if prev is None or taken <= prev:
         return
+    if datetime.fromisoformat(taken) - datetime.fromisoformat(prev) > timedelta(days=INSIST_DAYS):
+        return      # days of files like this one: the store did change (or the old file was the bad one)
     old = dict(conn.execute("SELECT item_code, price FROM price_history WHERE chain=? AND store_id=? AND last_seen=?",
                             (chain, store_id, prev)).fetchall())
     if len(old) < 500:
@@ -188,7 +191,8 @@ def _load_promos(conn, chain: str, store_id: str, pf: PromoFile, taken: str) -> 
                  min_purchase_amount=excluded.min_purchase_amount, remarks=excluded.remarks,
                  additional_restrictions=excluded.additional_restrictions,
                  first_seen=MIN(promotions.first_seen, excluded.first_seen),
-                 last_seen=MAX(promotions.last_seen, excluded.last_seen)""",
+                 last_seen=MAX(promotions.last_seen, excluded.last_seen)
+               WHERE excluded.last_seen >= promotions.last_seen""",
             (chain, store_id, p.promotion_id, p.description, _iso(p.start_time), _iso(p.end_time),
              p.club_id, _b(p.is_coupon), _b(p.allow_multiple_discounts), _f(p.min_items_offered),
              p.reward_type, _f(p.min_qty), _f(p.discounted_price), _f(p.discount_rate),

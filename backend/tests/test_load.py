@@ -92,3 +92,12 @@ def test_item_taken_out_of_a_running_promotion(conn):
     assert current() == {"B"}
     promo("2026-01-03", "AB")
     assert current() == {"A", "B"}
+
+
+def test_a_change_that_lasts_is_believed(conn):
+    snap(conn, "2026-01-01", BIG)
+    small = dict(list(BIG.items())[:200])
+    with pytest.raises(ValueError):
+        snap(conn, "2026-01-03", small)
+    snap(conn, "2026-01-05", small)           # still so after days: the store really sells less now
+    assert history(conn, "I5")[-1][2] == "2026-01-05"

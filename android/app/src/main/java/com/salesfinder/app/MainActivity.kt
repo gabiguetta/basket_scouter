@@ -157,11 +157,10 @@ private fun App(settings: Settings, openRoute: String?, onOpened: () -> Unit) {
     val store = remember(api) { ShoppingStore.get(context, api) }
     // Household: pull the shared store list whenever the app comes to the front; push the user's changes.
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
-    val currentFavs by androidx.compose.runtime.rememberUpdatedState(favs)
     androidx.compose.runtime.LaunchedEffect(api) {
-        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { HouseholdSync.pull(api, settings, currentFavs) }
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { HouseholdSync.pull(api, settings) }
     }
-    androidx.compose.runtime.LaunchedEffect(favs) { HouseholdSync.push(api, favs) }
+    androidx.compose.runtime.LaunchedEffect(favs) { HouseholdSync.push(api, settings, favs) }
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     // A product page belongs to the tab it was opened from: that tab stays lit, and tapping it goes back to its start.
@@ -308,6 +307,7 @@ private fun App(settings: Settings, openRoute: String?, onOpened: () -> Unit) {
             openRoute == ReceiptJob.OPEN_RECEIPT -> { openReceipt(); onOpened() }
             openRoute == "scan" -> { nav.navigate("scan") { launchSingleTop = true }; onOpened() }     // icon shortcut
             tabs.any { it.route == openRoute } -> {
+                lastTab = openRoute!!
                 nav.navigate(openRoute) {
                     popUpTo(nav.graph.findStartDestination().id) { saveState = true }
                     launchSingleTop = true

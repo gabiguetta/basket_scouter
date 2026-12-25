@@ -45,9 +45,8 @@ class AlertsWorker(context: Context, params: WorkerParameters) : CoroutineWorker
         } catch (e: IOException) {
             return Result.retry()   // server unreachable (PC off, Tailscale disconnected): try later
         }
-        // While a store's prices are missing, others look cheapest only because of that
-        if (result.staleStores.isNotEmpty()) return Result.success()
         val today = java.time.LocalDate.now().toEpochDay()
+        if (result.staleStores.any { justMissing(it.since, today) }) return Result.success()
         val (fresh, seen) = news(result.stores.flatMap { it.alerts }, settings.seenPrices(), today)
         settings.setSeenPrices(seen)
         if (fresh.isNotEmpty()) notify(fresh, result.personal)
@@ -93,6 +92,15 @@ class AlertsWorker(context: Context, params: WorkerParameters) : CoroutineWorker
     companion object {
         private const val CHANNEL = "deals"
         private const val FORGET_DAYS = 14
+
+        /** A store's prices stopped arriving in the last few days: others look cheapest only because of
+         *  that, so wait. One missing for longer has left the comparison; the rest still deserve alerts. */
+        internal fun justMissing(since: String?, today: Long): Boolean {
+            val day = runCatching { java.time.LocalDate.parse(since!!.take(10)).toEpochDay() }.getOrNull() ?: return false
+            return today - day <= WAIT_DAYS
+        }
+
+        private const val WAIT_DAYS = 7
 
         /** The offers to announce, and what to remember: each product's last price at each store as
          *  "chain:store:product|price|day". [seen] null: the first check, which only takes note. An offer

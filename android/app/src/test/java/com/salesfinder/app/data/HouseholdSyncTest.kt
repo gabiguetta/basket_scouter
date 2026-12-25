@@ -39,13 +39,29 @@ class HouseholdSyncTest {
     @Test fun theOtherPhonesStoreIsTakenNotUndone() = runBlocking {
         shared = """["a:1","b:2","new:3"]"""
         settings.setFavorites(mine)
-        HouseholdSync.pull(api, settings, mine)
+        HouseholdSync.pull(api, settings)
         assertEquals(setOf("a:1", "b:2", "new:3"), settings.favorites.first())
         assertEquals("""["a:1","b:2","new:3"]""", shared)
     }
 
     @Test fun aNewHouseholdStartsWithThisPhonesStores() = runBlocking {
-        HouseholdSync.pull(api, settings, mine)
+        settings.setFavorites(mine)
+        HouseholdSync.pull(api, settings)
         assertEquals("""["a:1","b:2"]""", shared)
+    }
+
+    @Test fun aChangeMadeBeforeTheServerAnsweredIsKept() = runBlocking {
+        shared = """["a:1","b:2"]"""
+        settings.setFavorites(mine)
+        settings.addFavorite("new:3")
+        HouseholdSync.push(api, settings, mine + "new:3")       // nothing known of the household yet: not sent
+        assertEquals("""["a:1","b:2"]""", shared)
+        HouseholdSync.pull(api, settings)
+        assertEquals("""["a:1","b:2","new:3"]""", shared)
+        assertEquals(mine + "new:3", settings.favorites.first())
+        // ...once: later the household's list wins again
+        shared = """["a:1"]"""
+        HouseholdSync.pull(api, settings)
+        assertEquals(setOf("a:1"), settings.favorites.first())
     }
 }

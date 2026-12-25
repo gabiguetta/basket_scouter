@@ -104,7 +104,8 @@ _WEIGHT = re.compile(r"(\d{1,3}\.\d{1,3})\s*(?:[xX×*%]\s*)+(\d{1,4}\.\d{2})")
 _UNITS = re.compile(r"(?<![\d.])(\d{1,3})\s+(?:[xX×*%]\s+)+(\d{1,4}\.\d{2})")     # "2 x 14.50"
 _THOUSANDS = re.compile(r"^(-?\d),(\d{3}\.\d{2}-?)$")          # "1,250.50"
 _COMMA_DECIMAL = re.compile(r"^(-?\d{1,4}),(\d{2}-?)$")   # "7,90" read for "7.90"
-_DATE = re.compile(r"(?<![\d/.])(\d{1,2})[/.](\d{1,2})[/.](\d{4}|\d{2})(?![\d/.])")
+# Dots only with a full year: "10.12.26" may be a version or a branch number
+_DATE = re.compile(r"(?<![\d/.])(\d{1,2})(?:/(\d{1,2})/(\d{4}|\d{2})|\.(\d{1,2})\.(\d{4}))(?!\d|[/.]\d)")
 _TIME = re.compile(r"(\d{1,2}):(\d{2})")
 _SHORT_CODE = re.compile(r"^\d{1,6}$")
 _INNER_CODE = re.compile(r"^\d{2,7}$")       # a short code in the middle column, left of the name
@@ -126,7 +127,7 @@ MAX_AGE = timedelta(days=3 * 365)
 def parse_when(date: re.Match, time: re.Match | None) -> str | None:
     """A _DATE match (day/month/year, the year in 2 or 4 digits) and a _TIME match as an ISO string.
     None for a date no purchase could have: a card's expiry, a misread year."""
-    day, month, year = (int(g) for g in date.groups())
+    day, month, year = (int(g) for g in date.groups() if g)
     try:
         when = datetime(year + 2000 if year < 100 else year, month, day,
                         int(time.group(1)) if time else 0, int(time.group(2)) if time else 0)
@@ -381,6 +382,9 @@ def _parse(boxes: list[Box]) -> ParsedReceipt:
         if lines and (off := next((a for a in amounts if a < 0), None)) is not None:
             last = lines[-1]
             if any(w.startswith("קופון") for w in words) or -off > (last.total or 0) + 0.02 and not last.flags:
+                if not any(w.startswith("קופון") for w in words) and _off_the_group(lines, off):
+                    tare = None
+                    continue
                 charges = round(charges + off, 2)       # off the whole receipt, not off the item above
                 tare = None
                 continue
@@ -414,6 +418,21 @@ def _parse(boxes: list[Box]) -> ParsedReceipt:
                             receipt_no=receipt_no, printed_items=printed_items, total_label_seen=total_label, charges=charges)
     _settle_total(receipt)
     return receipt
+
+
+def _off_the_group(lines: list[Line], off: float) -> bool:
+    """"4 ב-10" after four rows of the same item: a discount larger than the last row, off all of them."""
+    same = list(itertools.takewhile(lambda l: l.code == lines[-1].code, reversed(lines)))
+    whole = sum(l.total or 0 for l in same)
+    if len(same) < 2 or -off > whole + 0.02:
+        return False
+    left = off
+    for i, l in enumerate(same):
+        part = left if i == len(same) - 1 else round(off * (l.total or 0) / whole, 2)
+        l.total = round((l.total or 0) + part, 2)
+        l.flags.append(f"discount:{part}")
+        left = round(left - part, 2)
+    return True
 
 
 def _settle_total(r: ParsedReceipt) -> None:
@@ -506,12 +525,17 @@ def merge_parts(parts: list[ParsedReceipt]) -> ParsedReceipt:
     # (photos overlap their neighbour, not earlier ones).
     candidates = [_overlaps(prev.lines, nxt.lines) for prev, nxt in zip(parts, parts[1:])]
     trailing = parts[-1].trailing_amounts
-    charges = round(sum({p.charges for p in parts}), 2)   # a set: photos overlap, so a discount may be in two
+    # Photos overlap, so the same discount may be in two of them, or two of the same size may be real:
+    # the total tells.
+    each = [p.charges for p in parts if p.charges]
+    ways = list(dict.fromkeys(round(c, 2) for c in (sum(set(each)), sum(each), min(each, default=0.0))))
+    charges = ways[0]
     best = tuple(c[0] for c in candidates)                 # largest overlap everywhere
     for choice in itertools.islice(itertools.product(*candidates), 256):
-        total = round(sum(l.total or 0 for l in build(choice)) + charges, 2)
-        if any(abs(a - total) <= 0.05 for a in trailing):
-            best = choice
+        lines_total = sum(l.total or 0 for l in build(choice))
+        fits = next((c for c in ways if any(abs(a - lines_total - c) <= 0.05 for a in trailing)), None)
+        if fits is not None:
+            best, charges = choice, fits
             break
 
     merged = ParsedReceipt(
@@ -620,6 +644,10 @@ def compare(market: Market, receipt: ParsedReceipt, store: StoreKey) -> dict:
         it = items.setdefault(src.item_code, {"src": src, "amount": 0.0, "paid": 0.0, "weighted": line.weight_kg is not None})
         it["amount"] += line.weight_kg if line.weight_kg is not None else (line.qty or 1)
         it["paid"] += line.total or 0
+    if receipt.charges < 0 and receipt.lines_sum > 0:      # a coupon on the whole receipt: everything cost less
+        share = max(0.0, 1 + receipt.charges / receipt.lines_sum)
+        for it in items.values():
+            it["paid"] *= share
 
     stores = []
     for key in market.stores:

@@ -60,7 +60,8 @@ def test_stock_up_only_for_long_lasting_on_a_real_promotion():
     assert _stock_up(m, lst("אבקת כביסה אריאל", 6.5), no_history)["off_pct"] == 35.0
     assert _stock_up(m, lst("אבקת כביסה אריאל", 7.5), no_history) is None        # only 25% off
     assert _stock_up(m, lst("יוגורט דנונה", 5.0), no_history) is None            # fresh: don't stock up
-    assert _stock_up(m, lst("אבקת כביסה אריאל", 6.5), {"history": {"median": 6.6}}) is None   # its usual price anyway
+    assert _stock_up(m, lst("אבקת כביסה אריאל", 6.5), {"history": {"days": 80, "median": 6.6}}) is None   # its usual price anyway
+    assert _stock_up(m, lst("אבקת כביסה אריאל", 6.5), {"history": {"days": 20, "median": 6.6}}) is not None      # a sale that runs for weeks isn't its usual price yet
 
 
 def test_shopping_list_is_shared_on_join_and_copied_on_leave(conn):

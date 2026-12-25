@@ -948,7 +948,8 @@ def shopping_plan(stores: str | None = Query(None), device: str | None = Device,
     list_items, usual, habit = _with_conn(lambda c: (shopping.items(c, dev), _usual(c, dev), search.usual_store(c, dev)))
     online = frozenset(k for k in market.stores
                        if k[0] == "victory" or getattr(catalog.find(k[0], k[1]), "online", False))
-    return shopping.plan(market, list_items, usual, usual_store=habit, online=online, pieces=pieces)
+    return {**shopping.plan(market, list_items, usual, usual_store=habit, online=online, pieces=pieces),
+            "stale_stores": market.not_compared()}
 
 
 @app.get("/list/{item_id}/candidates")

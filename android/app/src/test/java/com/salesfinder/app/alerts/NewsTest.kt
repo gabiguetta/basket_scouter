@@ -10,6 +10,8 @@ import com.salesfinder.app.ui.receiptBottomLine
 import com.salesfinder.app.ui.staleText
 import com.salesfinder.app.ui.worthTakingHere
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
@@ -55,5 +57,12 @@ class NewsTest {
         assertNull(line("2026-12-20", c("חביב", 9, 2.0)))          // too little to say
         assertNull(line("2026-11-11", c("רמי לוי", 10, 15.0)))     // today's prices say nothing about then
         assertNull(line("2026-12-20", c("BE", 1, 40.0)))           // one product of twelve
+    }
+
+    @Test fun aStoreMissingForDaysPausesAlertsButNotForever() {
+        val today = java.time.LocalDate.parse("2026-12-20").toEpochDay()
+        assertTrue(AlertsWorker.justMissing("2026-12-16 08:00:00", today))
+        assertFalse(AlertsWorker.justMissing("2026-12-01 08:00:00", today))
+        assertFalse(AlertsWorker.justMissing(null, today))
     }
 }

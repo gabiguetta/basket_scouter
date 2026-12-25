@@ -135,17 +135,19 @@ def version(conn, owner: str) -> str:
     return f"{r[0]}:{r[1]}:{r[2]}"
 
 
-def _add(conn, owner: str, texts: list[str], product: str | None = None, product_name: str | None = None) -> list[dict]:
+def _add(conn, owner: str, texts: list[str], product: str | None = None, product_name: str | None = None,
+         literal: bool = False) -> list[dict]:
     """Add one item per text (a pasted list adds many). Keep-style checkboxes are stripped;
     an item ticked there ("☑ קפה", "[x] קפה") comes in already checked. With a product, the text is
-    that product's name: a number in it ("מגבונים 4*56") is its pack, not how many to buy."""
+    that product's name: a number in it ("מגבונים 4*56") is its pack, not how many to buy.
+    literal: the same for any text (a deleted line coming back)."""
     now = _now()
     product = product and (to_gtin14(product) or product)
     added, merged = [], set()
     for t in texts:
         ticked = bool(re.match(r"^\s*(?:[☑✓✔✅]|\[[xX]\])", t))
         t = re.sub(r"^\s*(?:[☐☑✓✔✅•\-*]|\[[ xX]?\])\s*", "", t).strip()
-        n, t = (1, t) if product else parse_qty(t)
+        n, t = (1, t) if product or literal else parse_qty(t)
         if not t:
             continue
         if not ticked:   # already on the list, not yet bought: one more of it, not a second line
@@ -257,7 +259,8 @@ def sync(conn, owner: str, ops: list[dict]) -> dict:
     def apply(o: dict) -> int | None:
         do = o.get("do")
         if do == "add":
-            got = _add(conn, owner, [str(o["text"])], _str(o.get("product")), _str(o.get("product_name")))
+            got = _add(conn, owner, [str(o["text"])], _str(o.get("product")), _str(o.get("product_name")),
+                       literal=bool(o.get("literal")))
             return got[0]["id"] if got else None
         if do == "set":
             _update(conn, owner, line(o["item"]), text=_str(o.get("text")), product=_str(o.get("product")),
@@ -928,13 +931,16 @@ def _same_kind(market: Market, item: dict, words: list[str], found: dict[StoreKe
     sims = {k: p for k, p in found.items() if p["match"] == "similar"}
     if not sims or not words:
         return found
-    def kind(p: dict) -> frozenset[str]:
-        lst = next((l for l in market.by_gtin.get(p["gtin"], [])), None) if p.get("gtin") else None
+    def kind(p: dict, any_name: bool = False) -> frozenset[str]:
+        group = market.by_gtin.get(p["gtin"], []) if p.get("gtin") else []
+        if any_name and group:      # one chain's "סוכר סוגת" is another's "סוכר לבן סוגת": white sugar
+            return frozenset().union(*(_kind_of_listing(market, l, words) for l in group))
+        lst = next(iter(group), None)
         return _kind_of_listing(market, lst, words) if lst else _qualifiers(market, p["name"], words)
 
     sure = [p for p in found.values() if p["match"] != "similar"]
     if sure:
-        ref = kind(sure[0])
+        ref = kind(sure[0], any_name=True)
     else:
         # the kind most stores have, the plainest on a tie (white sugar over demerara), then the cheapest
         kinds = [(kind(p), p["price"]) for p in sims.values()]
@@ -1067,10 +1073,17 @@ def _price_item(market: Market, key: StoreKey, item: dict, guess_gtin: str | Non
     cands = _candidates(market, key, words)
     if sclass:      # L eggs are compared with L eggs; a name that doesn't say is a last resort
         cands = [l for l in cands if _size_class(l.name) == sclass] or [l for l in cands if not _size_class(l.name)]
-    if grade := _grade(item["text"]) or _grade(item.get("product_name")):     # size 5 diapers, stage 2 formula
+    grade = _grade(item["text"]) or _grade(item.get("product_name"))
+    if grade:     # size 5 diapers, stage 2 formula
         cands = [l for l in cands if _grade(l.name) == grade] or [l for l in cands if not _grade(l.name)]
     if allowed is not None:
         cands = [l for l in cands if allowed(l)]
+    if item["product"] and item.get("_bought"):     # what they buy instead at a store without it, of any brand
+        plain_words = [w for w in words if w not in _brands(market)]
+        own = [l for l in _candidates(market, key, plain_words) if l.gtin in item["_bought"]
+               and (allowed is None or allowed(l))
+               and _size_class(l.name) == sclass and _grade(l.name) == grade] if plain_words else []
+        cands = own or cands
     lst = _pick(market, cands, ref_size, measure, qty, False, spend)
     if lst is None:
         return None
@@ -1164,7 +1177,8 @@ def plan(market: Market, list_items: list[dict], usual: list[tuple[str, str | No
     which store is the household's usual one and which are online; and the trip summary: usual store vs.
     the usually-cheapest vs. online with delivery, plus sales on list items at stores they pass by.
     pieces: count several of a loose vegetable by their weight (the app asks for it once it can say so)."""
-    todo = [{**i, "_pieces": pieces} for i in list_items if not i["checked"]]
+    bought = frozenset(g for _, g, _ in usual if g)
+    todo = [{**i, "_pieces": pieces, "_bought": bought} for i in list_items if not i["checked"]]
     stores = list(market.stores)
     guesses = {i["id"]: _guess(i, usual) for i in todo}
 

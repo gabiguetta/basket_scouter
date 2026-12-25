@@ -20,6 +20,7 @@ private val Context.dataStore by preferencesDataStore("settings")
  */
 class Settings(private val context: Context) {
     private val favoritesKey = stringSetPreferencesKey("favorite_stores")
+    private val storesEditedKey = booleanPreferencesKey("stores_edited")
     private val deviceKey = stringPreferencesKey("device_id")
     private val notifyKey = booleanPreferencesKey("notify_alerts")
     private val seenKey = stringSetPreferencesKey("seen_prices")
@@ -88,17 +89,25 @@ class Settings(private val context: Context) {
     }
 
     suspend fun setFavorites(keys: Set<String>) {
-        context.dataStore.edit { it[favoritesKey] = keys }
+        context.dataStore.edit { it[favoritesKey] = keys; it[storesEditedKey] = false }
+    }
+
+    /** The user changed the store list here and the household doesn't have the change yet. */
+    suspend fun storesEdited(): Boolean = context.dataStore.data.first()[storesEditedKey] ?: false
+
+    suspend fun storesShared() {
+        context.dataStore.edit { it[storesEditedKey] = false }
     }
 
     suspend fun addFavorite(storeKey: String) {
-        context.dataStore.edit { it[favoritesKey] = (it[favoritesKey] ?: emptySet()) + storeKey }
+        context.dataStore.edit { it[favoritesKey] = (it[favoritesKey] ?: emptySet()) + storeKey; it[storesEditedKey] = true }
     }
 
     suspend fun toggleFavorite(storeKey: String) {
         context.dataStore.edit {
             val cur = it[favoritesKey] ?: emptySet()
             it[favoritesKey] = if (storeKey in cur) cur - storeKey else cur + storeKey
+            it[storesEditedKey] = true
         }
     }
 }

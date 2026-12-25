@@ -132,16 +132,16 @@ fun ShoppingListScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, 
 
     // What the open items would cost: re-asked when they change (after a pause, as the list is edited)
     // and the server has the changes. Without a connection there's no price to show, rather than an old one.
-    var trip by remember { mutableStateOf<PlanTrip?>(null) }
+    var plan by remember { mutableStateOf<com.salesfinder.app.data.ShoppingPlan?>(null) }
     val openKey = open.map { listOf(it.product, it.qty, it.text) }
     val sent = store.waiting == 0
     LaunchedEffect(api, openKey, sent, store.offline) {
         val client = api ?: return@LaunchedEffect
-        if (openKey.isEmpty() || store.offline) { trip = null; return@LaunchedEffect }
+        if (openKey.isEmpty() || store.offline) { plan = null; return@LaunchedEffect }
         if (!sent) return@LaunchedEffect
         delay(800)
-        trip = try {
-            client.listPlan(favorites).trip
+        plan = try {
+            client.listPlan(favorites)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -172,7 +172,10 @@ fun ShoppingListScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, 
                             onDelete = { delete(item) },
                             onClick = { editing = item })
                     }
-                    if (open.isNotEmpty()) item(key = "trip") { TripCard(trip, onPlan) }
+                    if (open.isNotEmpty()) item(key = "trip") {
+                        TripCard(plan?.trip, onPlan)
+                        StaleNote(plan?.staleStores.orEmpty(), Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
+                    }
                     if (done.isNotEmpty() && store.askReceipt) item(key = "receipt") { ReceiptPrompt(onReceipt) }
                     if (done.isNotEmpty()) {
                         item(key = "done") {

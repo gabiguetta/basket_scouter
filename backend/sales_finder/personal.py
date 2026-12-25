@@ -29,6 +29,7 @@ STAPLE_MIN_CHAINS = 4         # generic mode: sold by at least this many chains
 GENERIC_PER_STORE = 10
 STOCK_UP_MIN_OFF = 0.30       # long-lasting product on a promotion >= 30% below the cheapest normal price
                               # (no promotion) at any of the user's stores (user, 2026-12-24)
+STOCK_UP_HISTORY_DAYS = 60    # before that, a sale that simply runs for weeks looks like the usual price
 STOCK_UP_TOP = 5
 VARIANT_PRICE_RATIO = 2.0     # a "variant" at over twice or under half the shelf price is another product:
                               # a ₪4.50 halva bar and an ₪11.90 pack of halva snacks share name and weight
@@ -181,14 +182,14 @@ def normal_price(market: Market, lst: Listing) -> float:
 
 def _stock_up(market: Market, lst: Listing, d: dict) -> dict | None:
     """Worth buying several now: a long-lasting product on a real promotion, well below the
-    cheapest normal price at the user's stores, and (once there is history) not above its usual price."""
+    cheapest normal price at the user's stores, and (once there is enough history) not a price it always has."""
     offer = lst.best_offer
     if offer is None or categories.category(lst.name, lst.is_weighted) not in categories.LONG_LASTING:
         return None
     normal = normal_price(market, lst)
     off = 1 - lst.effective / normal if normal else 0
     hist = d["history"]
-    if off < STOCK_UP_MIN_OFF or (hist.get("median") and lst.effective > hist["median"] * (1 - STOCK_UP_MIN_OFF / 2)):
+    if off < STOCK_UP_MIN_OFF or (hist.get("days", 0) >= STOCK_UP_HISTORY_DAYS and hist.get("median") and lst.effective > hist["median"] * (1 - STOCK_UP_MIN_OFF / 2)):
         return None
     return {"off_pct": round(100 * off, 1), "normal": normal, "ends": offer.ends, "buy_qty": offer.buy_qty}
 

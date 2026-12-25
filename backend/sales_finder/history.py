@@ -65,6 +65,10 @@ def receipt_detail(conn: sqlite3.Connection, device: str, rid: int,
         [Line(l["item_code"], l["qty"], l["weight_kg"], l["unit_price"], l["total"]) for l in rows if not l["excluded"]],
         r["purchased_at"], r["total"],
     )
+    # A coupon on the whole receipt isn't saved by itself: it is what the lines exceed the total by
+    printed = sum(l["total"] or 0 for l in rows)
+    if r["complete"] and r["total"] and printed:
+        kept.charges = round(min(0.0, r["total"] - printed) * kept.lines_sum / printed, 2)
     result = compare(market, kept, store) if market is not None and store in market.listings else {
         "store": {"chain": store[0], "store_id": store[1], "label": _store_name(conn, *store)},
         "purchased_at": r["purchased_at"], "total": r["total"], "comparisons": [], "unrecognized_lines": [],

@@ -7,7 +7,7 @@ import pytest
 from sales_finder import db
 from sales_finder.config import TargetStore
 from sales_finder.deals import Market
-from sales_finder.receipt import Box, Line, ParsedReceipt, analyze, identify_store, parse_boxes, save
+from sales_finder.receipt import Box, Line, ParsedReceipt, analyze, compare, identify_store, parse_boxes, save
 
 from private_samples import RECEIPTS as FIXTURES, receipt_sample
 
@@ -383,3 +383,39 @@ def test_two_undated_receipts_with_the_same_total_are_both_kept(market):
     first, second = save(conn, a, key, "d")[0], save(conn, b, key, "d")[0]
     assert first != second
     assert save(conn, a, key, "d")[0] == first
+
+
+def test_a_multibuy_discount_after_separate_rows_comes_off_that_item():
+    four = [item(BAMBA, "5.90")] * 4
+    r = read(item(MILK, "7.10"), *four, [("-13.60", 20), ("מבצע", 300)], total("17.10"))
+    assert r.complete and r.charges == 0
+    assert round(sum(l.total for l in r.lines if l.code == BAMBA), 2) == 10.00
+    assert min(l.total for l in r.lines) > 0
+
+
+def test_a_basket_coupon_lowers_what_was_paid_for_everything(market):
+    m, conn = market
+    key = ("super-bareket", "9")
+    plain = read(item(MILK, "10.00"), item(BAMBA, "10.00"), total("20.00"))
+    coupon = read(item(MILK, "10.00"), item(BAMBA, "10.00"), [("-12.00", 20), ("קופון", 300)], total("8.00"))
+    assert coupon.charges == -12.00 and coupon.complete
+    a, b = (compare(m, r, key)["comparisons"] for r in (plain, coupon))
+    for x, y in zip(sorted(a, key=lambda s: s["store_id"]), sorted(b, key=lambda s: s["store_id"])):
+        assert y["paid_for_matched"] == pytest.approx(0.4 * x["paid_for_matched"], abs=0.02)
+
+
+@pytest.mark.parametrize("text, found", [("22.12.26", False), ("on 22/12/2026.", True), ("22/12/26", True), ("1.22.12.2026", False),
+                                         ("22.12.2026", True)])
+def test_what_looks_like_a_date(text, found):
+    from sales_finder.receipt import _DATE
+    assert bool(_DATE.search(text)) == found
+
+
+def test_equal_coupons_in_two_photos_are_counted_as_the_total_says():
+    from sales_finder.receipt import merge_parts
+    def photos(t):
+        return [read(item(MILK, "17.10"), [("-5.00", 20), ("קופון", 300)]),
+                read(item(BAMBA, "12.90"), [("-5.00", 20), ("קופון", 300)], total(t))]
+    for t, off in (("20.00", -10.0), ("25.00", -5.0)):
+        r = merge_parts(photos(t))
+        assert r.complete and r.charges == off

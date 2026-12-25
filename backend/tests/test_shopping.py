@@ -580,3 +580,26 @@ def test_white_is_not_dairy():
     from sales_finder.categories import category
     assert [category(n) for n in ("סוכר לבן 1 קג", "קמח לבן", "פלפל לבן טחון", "לבנה 5%")] == ["pantry", "pantry", "pantry", "dairy"]
 
+
+
+def test_a_store_without_the_chosen_brand_shows_the_one_they_buy_there(conn):
+    """Chosen: one brand's sugar, which A calls plain and B calls white. C sells it only in a pricey jar,
+    and its own brand, which they've bought there, stands in. Another size of eggs never does."""
+    stores = [TargetStore(c, "1", c.upper()) for c in "abc"]
+    sugar, own, eggs_l, eggs_m = "07290000000017", "07290000000024", "07290000000031", "07290000000048"
+    for c, code, gtin, name, price in [
+        ("a", "1", sugar, "סוכר 1 ק\"ג", 5.5), ("b", "1", sugar, "סוכר לבן 1 ק\"ג", 5.9),
+        ("c", "2", own, "סוכר לבן 1 ק\"ג זול", 4.9), ("c", "3", "07290000000055", "סוכר דמררה 1 ק\"ג", 3.0),
+        ("a", "4", eggs_l, "ביצים L 12 יח", 14.0), ("c", "5", eggs_m, "ביצים M 12 יח", 10.0),
+        ("c", "6", "07290000000062", "ביצים L 12 יח", 15.0)]:
+        add_item(conn, c, code, name, gtin=gtin)
+        add_price(conn, c, "1", code, price, 0, 0)
+    for c in "abc":
+        add_snapshots(conn, c, "1", [0])
+    conn.commit()
+    m = Market(conn, stores=stores, at=TODAY)
+    shopping.add(conn, "hh", ["סוכר"], product=sugar, product_name="סוכר 1 ק\"ג")
+    shopping.add(conn, "hh", ["ביצים L"], product=eggs_l, product_name="ביצים L 12 יח")
+    p = shopping.plan(m, shopping.items(conn, "hh"), [("סוכר זול", own, 1), ("ביצים M", eggs_m, 1)])
+    at_c = [next(x["price"] for x in i["prices"] if x["store"] == "C") for i in p["items"]]
+    assert at_c == [4.9, 15.0]

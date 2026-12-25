@@ -158,6 +158,15 @@ class ShoppingStoreTest {
         assertEquals(4, p.items.single { it.text == "חלב" }.qty)
     }
 
+    @Test fun aDeletedLineWithANumberInItComesBackAsItWas() {
+        val p = phone(Server(), File(dir.root, "l"))
+        val (line) = p.add(listOf("מגבונים 4*56"), product = "07290000000000", productName = "מגבונים 4*56")
+        p.set(line.item.id, unlink = true)
+        val gone = p.items.single()
+        p.delete(gone.id); p.restore(listOf(gone))
+        assertEquals("מגבונים 4*56" to 1, p.items.single().let { it.text to it.qty })
+    }
+
     @Test fun aProductsNameIsNotAnAmount() {
         val name = "מגב.האגיס ללא בישום 4*56"
         assertEquals(1 to name, ListText.parse(name, isName = true)!!.let { it.qty to it.name })

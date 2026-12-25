@@ -43,6 +43,8 @@ data class ListOp(
     val qty: Int? = null,
     val checked: Boolean? = null,
     val unlink: Boolean = false,
+    /** For an add: the text is the line's name as it was, with no amount to read in it. */
+    val literal: Boolean = false,
 )
 
 @Serializable
@@ -96,13 +98,13 @@ class ShoppingStore(
     class Added(val item: ShoppingItem, val merged: Boolean, val qtyBefore: Int)
 
     /** One line per text ("2 חלב" is חלב ×2); something already on the list gets more of it, not a second line. */
-    fun add(texts: List<String>, product: String? = null, productName: String? = null): List<Added> {
+    fun add(texts: List<String>, product: String? = null, productName: String? = null, literal: Boolean = false): List<Added> {
         val out = mutableListOf<Added>()
         change {
             for (t in texts) {
-                val parsed = ListText.parse(t, isName = product != null) ?: continue
+                val parsed = ListText.parse(t, isName = product != null || literal) ?: continue
                 val had = if (parsed.checked) null else sameLine(items, parsed.name, product)
-                val op = ListOp(newOp(), "add", tmp = nextTmp(), text = t.trim(), product = product, productName = productName)
+                val op = ListOp(newOp(), "add", tmp = nextTmp(), text = t.trim(), product = product, productName = productName, literal = literal)
                 enqueue(op)
                 out += Added(items.first { it.id == (had?.id ?: op.tmp) }, had != null, had?.qty ?: 0)
             }
@@ -121,7 +123,7 @@ class ShoppingStore(
     /** Undo a deletion: the lines come back (at the end of the list), ticked and with their amounts. */
     fun restore(gone: List<ShoppingItem>) = gone.forEach { g ->
         // A ticked line must not join an open one with the same words
-        val back = add(listOf((if (g.checked) "☑ " else "") + g.text), g.product, g.productName).singleOrNull() ?: return@forEach
+        val back = add(listOf((if (g.checked) "☑ " else "") + g.text), g.product, g.productName, literal = true).singleOrNull() ?: return@forEach
         set(back.item.id, qty = back.qtyBefore + g.qty)
     }
 
@@ -226,6 +228,7 @@ class ShoppingStore(
                     o.qty?.let { put("qty", it) }
                     o.checked?.let { put("checked", it) }
                     if (o.unlink) put("unlink", true)
+                    if (o.literal) put("literal", true)
                 })
             }
         }
@@ -262,7 +265,7 @@ class ShoppingStore(
             fun real(id: Long) = if (id < 0) s.aliases[id] ?: id else id
             for (o in s.pending) when (o.kind) {
                 "add" -> {
-                    val p = ListText.parse(o.text.orEmpty(), isName = o.product != null) ?: continue
+                    val p = ListText.parse(o.text.orEmpty(), isName = o.product != null || o.literal) ?: continue
                     val had = if (p.checked) null else sameLine(list, p.name, o.product)
                     if (had != null) {
                         list[list.indexOf(had)] = had.copy(
