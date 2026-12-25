@@ -147,6 +147,12 @@ class Api(serverUrl: String, private val deviceId: String? = null) : ListRemote 
 
     // --- household: phones that share receipts, products and stores ---------------------
 
+    suspend fun usualStore(): UsualStore = get(listOf("usual-store"), emptyMap(), UsualStore.serializer())
+
+    /** null: go by the receipts again. */
+    suspend fun setUsualStore(key: String?): UsualStore =
+        post(listOf("usual-store"), buildJsonObject { put("store", key) }.toString(), UsualStore.serializer(), "PUT")
+
     suspend fun household(): HouseholdStatus = get(listOf("household"), emptyMap(), HouseholdStatus.serializer())
 
     suspend fun householdInvite(): HouseholdInvite = post(listOf("household", "invite"), null, HouseholdInvite.serializer())

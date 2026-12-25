@@ -31,6 +31,12 @@ CREATE TABLE IF NOT EXISTS household_stores (
     stores          TEXT NOT NULL,          -- JSON list of "chain:store_id"
     updated_at      TEXT NOT NULL
 );
+-- The store they usually go to, when they said so (otherwise it's read off the receipts).
+CREATE TABLE IF NOT EXISTS usual_stores (
+    owner           TEXT PRIMARY KEY,       -- household or phone
+    chain           TEXT NOT NULL,
+    store_id        TEXT NOT NULL
+);
 """
 
 
@@ -67,6 +73,8 @@ def _move(conn, src: str, dst: str) -> None:
         conn.execute(f"UPDATE OR IGNORE {table} SET device_id = ? WHERE device_id = ?", (dst, src))
         conn.execute(f"DELETE FROM {table} WHERE device_id = ?", (src,))
     conn.execute("UPDATE added_stores SET added_by = ? WHERE added_by = ?", (dst, src))
+    conn.execute("UPDATE OR IGNORE usual_stores SET owner = ? WHERE owner = ?", (dst, src))
+    conn.execute("DELETE FROM usual_stores WHERE owner = ?", (src,))
     conn.execute("UPDATE shopping_items SET owner = ? WHERE owner = ?", (dst, src))
     conn.execute("UPDATE OR IGNORE shopping_history SET owner = ? WHERE owner = ?", (dst, src))
     conn.execute("DELETE FROM shopping_history WHERE owner = ?", (src,))
@@ -91,6 +99,7 @@ def _copy(conn, src: str, dst: str) -> None:
     conn.execute("INSERT OR IGNORE INTO shopping_history (owner, text, product, product_name, times, last_used) "
                  "SELECT ?, text, product, product_name, times, last_used FROM shopping_history WHERE owner = ?",
                  (dst, src))
+    conn.execute("INSERT OR IGNORE INTO usual_stores SELECT ?, chain, store_id FROM usual_stores WHERE owner = ?", (dst, src))
     conn.execute("INSERT OR IGNORE INTO hidden_products (device_id, product) "
                  "SELECT ?, product FROM hidden_products WHERE device_id = ?", (dst, src))
     conn.execute("INSERT OR IGNORE INTO hidden_deals (device_id, kind, value, name, hidden_at) "

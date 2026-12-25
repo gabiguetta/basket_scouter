@@ -182,6 +182,10 @@ data class StoreInfo(
     val key: String get() = "$chain:$storeId"
 }
 
+/** The store they usually go to ("chain:id"); not [chosen]: read off their receipts. */
+@Serializable
+data class UsualStore(val store: String? = null, val chosen: Boolean = false)
+
 /** A branch from the catalog of every chain that publishes prices. */
 @Serializable
 data class CatalogStore(

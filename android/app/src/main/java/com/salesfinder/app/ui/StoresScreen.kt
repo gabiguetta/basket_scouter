@@ -145,6 +145,9 @@ fun StoresScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, settin
                     Text("הוספת חנות", modifier = Modifier.padding(start = 6.dp))
                 }
             }
+            (state as? Load.Ok)?.value?.filter { it.key in favorites }?.takeIf { it.size > 1 }?.let { mine ->
+                item(key = "usual") { UsualStoreSection(api, mine); HorizontalDivider() }
+            }
             when (val s = state) {
                 Load.Loading -> item { Text("טוען...") }
                 is Load.Failed -> item { ErrorBox(s.message) { attempt++ } }

@@ -219,8 +219,23 @@ def lookup_name(market: Market, key: str) -> dict:
     }
 
 
+def named_store(conn: sqlite3.Connection, owner: str) -> StoreKey | None:
+    row = conn.execute("SELECT chain, store_id FROM usual_stores WHERE owner = ?", (owner,)).fetchone()
+    return (row["chain"], norm_store(row["store_id"])) if row else None
+
+
+def name_store(conn: sqlite3.Connection, owner: str, store: StoreKey | None) -> None:
+    """None: back to reading it off the receipts."""
+    with conn:
+        conn.execute("DELETE FROM usual_stores WHERE owner = ?", (owner,))
+        if store:
+            conn.execute("INSERT INTO usual_stores VALUES (?,?,?)", (owner, store[0], norm_store(store[1])))
+
+
 def usual_store(conn: sqlite3.Connection, owner: str) -> StoreKey | None:
-    """Where the household shops by habit: the store on most of its receipts (90 days)."""
+    """Where the household shops by habit: the store they named, else the one on most of its receipts (90 days)."""
+    if named := named_store(conn, owner):
+        return named
     row = conn.execute(
         """SELECT chain, store_id, COUNT(*) n FROM receipts
            WHERE device_id = ? AND COALESCE(purchased_at, uploaded_at) >= date('now', '-90 day')

@@ -290,6 +290,37 @@ def household_stores(stores: list[str], device: str | None = RawDevice) -> dict:
         raise HTTPException(409, str(e)) from e
 
 
+def _usual_store_row(c, dev: str) -> dict:
+    key = search.usual_store(c, dev)
+    return {"store": f"{key[0]}:{key[1]}" if key else None, "chosen": search.named_store(c, dev) is not None}
+
+
+@app.get("/usual-store")
+def get_usual_store(device: str | None = Device) -> dict:
+    """The store they usually go to: the one they chose, else the one on most receipts."""
+    dev = _device(device)
+    return _with_conn(lambda c: _usual_store_row(c, dev))
+
+
+class UsualStore(BaseModel):
+    store: str | None = Field(None, max_length=80)      # "chain:store_id"; null: by the receipts
+
+
+@app.put("/usual-store")
+def set_usual_store(req: UsualStore, device: str | None = Device) -> dict:
+    dev = _device(device)
+    key = None
+    if req.store:
+        chain, _, store_id = req.store.partition(":")
+        key = (chain, norm_store(store_id))
+        if key not in {(t.chain, norm_store(t.store_id)) for t in load_targets()}:
+            raise HTTPException(404, "unknown store")
+    def put(c):
+        search.name_store(c, dev, key)
+        return _usual_store_row(c, dev)
+    return _db_write(put)
+
+
 @app.get("/stores/catalog")
 def stores_catalog(q: str = Query(..., min_length=2, max_length=60)) -> list[dict]:
     """Branches of every chain that publishes prices, to pick a store to add."""

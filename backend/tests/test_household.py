@@ -97,3 +97,19 @@ def test_a_household_id_is_not_accepted_as_a_phone():
     with pytest.raises(HTTPException):
         api._phone("hh-1234")
     assert api._phone("a-phone") == "a-phone"
+
+
+def test_the_named_usual_store_beats_the_receipts_and_is_shared(conn):
+    from sales_finder import search
+    save(conn, receipt("1"), ("bar", "9"), "his")
+    conn.execute("UPDATE receipts SET purchased_at = datetime('now')")
+    assert search.usual_store(conn, "his") == ("bar", "9") and search.named_store(conn, "his") is None
+    search.name_store(conn, "his", ("rami", "034"))
+    assert search.usual_store(conn, "his") == ("rami", "34")
+    household.join(conn, "hers", household.invite(conn, "his")["code"])
+    hh = household.owner(conn, "hers")
+    assert search.usual_store(conn, hh) == ("rami", "34")
+    household.leave(conn, "hers")
+    assert search.usual_store(conn, "hers") == search.usual_store(conn, hh) == ("rami", "34")
+    search.name_store(conn, hh, None)
+    assert search.usual_store(conn, hh) == ("bar", "9")
