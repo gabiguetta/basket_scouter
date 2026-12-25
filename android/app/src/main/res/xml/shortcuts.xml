@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long press on the app icon -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="scan" android:enabled="true" android:icon="@drawable/sc_scan"
+        android:shortcutShortLabel="@string/shortcut_scan">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.salesfinder.app"
+            android:targetClass="com.salesfinder.app.MainActivity">
+            <extra android:name="open" android:value="scan" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="list" android:enabled="true" android:icon="@drawable/sc_list"
+        android:shortcutShortLabel="@string/shortcut_list">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.salesfinder.app"
+            android:targetClass="com.salesfinder.app.MainActivity">
+            <extra android:name="open" android:value="list" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="receipt" android:enabled="true" android:icon="@drawable/sc_receipt"
+        android:shortcutShortLabel="@string/shortcut_receipt">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.salesfinder.app"
+            android:targetClass="com.salesfinder.app.MainActivity">
+            <extra android:name="open" android:value="receipt" />
+        </intent>
+    </shortcut>
+</shortcuts>

@@ -191,6 +191,8 @@ fun HomeScreen(
                     listOpen = listOpen, onList = onList, onPlan = onPlan, onStockUp = onStockUp,
                     hide = hide, onHide = { p -> hide.hide(scope, api, p.hideId, p.name ?: p.itemCode) },
                     onUndoHide = { p -> hide.undo(scope, api, p.hideId) },
+                    onShoppingList = store.items.filter { !it.checked }.mapNotNull { it.product?.trimStart('0') }.toSet(),
+                    onAddToList = { p -> p.name?.let { n -> store.add(listOf(n), p.gtin, n.takeIf { p.gtin != null }) } },
                 )
             }
             // Over the list, not in it: a row that comes and goes would move the list on every return
@@ -222,6 +224,8 @@ private fun HomeContent(
     hide: HideHere,
     onHide: (com.salesfinder.app.data.StockUp) -> Unit,
     onUndoHide: (com.salesfinder.app.data.StockUp) -> Unit,
+    onShoppingList: Set<String>,
+    onAddToList: (com.salesfinder.app.data.StockUp) -> Unit,
 ) {
     val index = o.priceIndex.stores.associateBy { "${it.chain}:${it.storeId}" }
     val yours = alerts?.stores.orEmpty().associate { "${it.chain}:${it.storeId}" to it.alerts.size }
@@ -248,7 +252,8 @@ private fun HomeContent(
         }
         if (alerts != null && !alerts.personal) item { GetStarted(onReceipt, onMyProducts) }
         alerts?.stockUp?.takeIf { it.isNotEmpty() }?.let { picks -> item {
-            StockUpCard(picks, alerts.stockUpTotal, onProduct, onStockUp, hide, onHide, onUndoHide)
+            StockUpCard(picks, alerts.stockUpTotal, onList = onShoppingList, onAdd = onAddToList, onProduct = onProduct,
+                onAll = onStockUp, hide = hide, onHide = onHide, onUndoHide = onUndoHide)
         } }
         listOpen?.let { open -> item { ListCard(open, onList, onPlan) } }
         if (askLocation) item { LocationPrompt(onAllowLocation, onNoLocation) }
@@ -416,7 +421,8 @@ private fun rankLabel(r: StoreRow, cheapest: StoreRow?): Pair<String, Color> {
 
 /** Long-lasting products on a big promotion (the user's own first): buy several now. Opens the whole list. */
 @Composable
-private fun StockUpCard(picks: List<com.salesfinder.app.data.StockUp>, total: Int, onProduct: (String) -> Unit,
+private fun StockUpCard(picks: List<com.salesfinder.app.data.StockUp>, total: Int, onList: Set<String>,
+                        onAdd: (com.salesfinder.app.data.StockUp) -> Unit, onProduct: (String) -> Unit,
                         onAll: () -> Unit, hide: HideHere,
                         onHide: (com.salesfinder.app.data.StockUp) -> Unit,
                         onUndoHide: (com.salesfinder.app.data.StockUp) -> Unit) {
@@ -439,13 +445,13 @@ private fun StockUpCard(picks: List<com.salesfinder.app.data.StockUp>, total: In
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(p.name ?: p.itemCode, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
-                            maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(listOfNotNull("${stockUpPriceLine(p)} ב${shortName(p.store ?: p.chain)}",
+                            maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(listOfNotNull("${ltr("-${pct(p.offPct)}")} · ${stockUpPriceLine(p)} ב${shortName(p.store ?: p.chain)}",
                             endsLabel(p.ends)).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         StockUpConditions(p)
                     }
-                    Text(ltr("-${pct(p.offPct)}"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    AddToListButton(p.gtin?.trimStart('0') in onList) { onAdd(p) }
                     HideButton { onHide(p) }
                 }
             }

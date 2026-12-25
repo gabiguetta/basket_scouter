@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A shopping basket with an arrow pointing down into it: prices, lower. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M31,53 H77 A3,3 0 0 1 79.9,56.8 L75.4,74.6 A5,5 0 0 1 70.5,78.4 H37.5 A5,5 0 0 1 32.6,74.6 L28.1,56.8 A3,3 0 0 1 31,53 Z" />
+    <path android:strokeColor="#1B7F4B" android:strokeWidth="3.4" android:strokeLineCap="round" android:pathData="M44,60 V71 M54,60 V71 M64,60 V71" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M54,27 V45 M46,38 L54,46 L62,38" />
+</vector>

@@ -233,13 +233,16 @@ def name_store(conn: sqlite3.Connection, owner: str, store: StoreKey | None) -> 
 
 
 def usual_store(conn: sqlite3.Connection, owner: str) -> StoreKey | None:
-    """Where the household shops by habit: the store they named, else the one on most of its receipts (90 days)."""
+    """Where the household shops by habit: the store they named, else the one with the most receipts in
+    90 days: two at least, and more than any other. One receipt from each of three stores is no habit."""
     if named := named_store(conn, owner):
         return named
     row = conn.execute(
         """SELECT chain, store_id, COUNT(*) n FROM receipts
            WHERE device_id = ? AND COALESCE(purchased_at, uploaded_at) >= date('now', '-90 day')
              AND chain IS NOT NULL
-           GROUP BY chain, store_id ORDER BY n DESC, MAX(COALESCE(purchased_at, uploaded_at)) DESC LIMIT 1""",
-        (owner,)).fetchone()
-    return (row["chain"], norm_store(row["store_id"])) if row else None
+           GROUP BY chain, store_id ORDER BY n DESC LIMIT 2""",
+        (owner,)).fetchall()
+    if not row or row[0]["n"] < 2 or len(row) > 1 and row[1]["n"] == row[0]["n"]:
+        return None
+    return row[0]["chain"], norm_store(row[0]["store_id"])

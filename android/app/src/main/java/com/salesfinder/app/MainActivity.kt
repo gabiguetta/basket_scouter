@@ -294,6 +294,7 @@ private fun App(settings: Settings, openRoute: String?, onOpened: () -> Unit) {
         when {
             openRoute == null -> Unit
             openRoute == ReceiptJob.OPEN_RECEIPT -> { openReceipt(); onOpened() }
+            openRoute == "scan" -> { nav.navigate("scan") { launchSingleTop = true }; onOpened() }     // icon shortcut
             tabs.any { it.route == openRoute } -> {
                 nav.navigate(openRoute) {
                     popUpTo(nav.graph.findStartDestination().id) { saveState = true }

@@ -320,10 +320,6 @@ private fun MonthSummaryCard(api: Api?, favorites: Set<String>, months: List<Str
                         Text("אותן קניות ב${shortName(it.store)} היו עולות ${shekel(it.saving)} פחות.",
                             style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
                     }
-                    if (m.splitSaving > (m.bestSingleStore?.saving ?: 0.0) + 1) {
-                        Text("ואם קונים כל מוצר איפה שהוא הכי זול: ${shekel(m.splitSaving)} פחות.",
-                            style = MaterialTheme.typography.bodySmall)
-                    }
                     if (m.topOverpaid.isNotEmpty()) {
                         Text("שילמתם הכי הרבה יותר על:", style = MaterialTheme.typography.bodySmall,
                             modifier = Modifier.padding(top = 4.dp))

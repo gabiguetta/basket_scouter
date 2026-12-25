@@ -193,15 +193,18 @@ fun StockUpRow(p: StockUp, onList: Boolean, onClick: (() -> Unit)?, onAdd: (() -
             Text(ltr("-${pct(p.offPct)}"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                if (onAdd != null) {
-                    if (onList) Icon(Icons.Filled.ShoppingCart, "ברשימת הקניות", Modifier.padding(12.dp),
-                        tint = MaterialTheme.colorScheme.primary)
-                    else IconButton(onClick = onAdd) { Icon(Icons.Filled.AddShoppingCart, "הוספה לרשימת הקניות") }
-                }
+                onAdd?.let { AddToListButton(onList, it) }
                 onHide?.let { HideButton(it) }
             }
         }
     }
+}
+
+/** Puts a product on the shopping list; a filled cart once it's there. */
+@Composable
+fun AddToListButton(onList: Boolean, onAdd: () -> Unit) {
+    if (onList) Icon(Icons.Filled.ShoppingCart, "ברשימת הקניות", Modifier.padding(12.dp), tint = MaterialTheme.colorScheme.primary)
+    else IconButton(onClick = onAdd) { Icon(Icons.Filled.AddShoppingCart, "הוספה לרשימת הקניות") }
 }
 
 /** How the server knows this product when hiding it. */

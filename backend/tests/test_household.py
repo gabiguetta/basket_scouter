@@ -102,6 +102,10 @@ def test_a_household_id_is_not_accepted_as_a_phone():
 def test_the_named_usual_store_beats_the_receipts_and_is_shared(conn):
     from sales_finder import search
     save(conn, receipt("1"), ("bar", "9"), "his")
+    save(conn, receipt("2"), ("rami", "34"), "his")
+    conn.execute("UPDATE receipts SET purchased_at = datetime('now')")
+    assert search.usual_store(conn, "his") is None        # one receipt each: no habit to go by
+    save(conn, receipt("3"), ("bar", "9"), "his")
     conn.execute("UPDATE receipts SET purchased_at = datetime('now')")
     assert search.usual_store(conn, "his") == ("bar", "9") and search.named_store(conn, "his") is None
     search.name_store(conn, "his", ("rami", "034"))

@@ -1251,11 +1251,13 @@ def _trip(market: Market, todo: list[dict], prices: dict, per_store: list[dict],
         saving = base - cheap["estimated"]
         if saving < WORTH_THE_TRIP[0] or saving < WORTH_THE_TRIP[1] * base:
             cheap = None
+    elif base is None:
+        cheap = None        # nothing to weigh it against: the full comparison is one tap away
     web = None
     if on and on != usual:
         fee = ONLINE_DELIVERY.get(on[0], DEFAULT_DELIVERY)
         web = row(on, delivery=fee, with_delivery=round(by_key[on]["estimated"] + fee, 2))
-        if web and base is not None and web["with_delivery"] > base + ONLINE_MARGIN:
+        if base is None or web and web["with_delivery"] > base + ONLINE_MARGIN:
             web = None
     return {
         "priced_items": priced,
