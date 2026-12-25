@@ -543,3 +543,40 @@ def test_the_way_people_type(typed, text, name):
 def test_search_forgives_a_typo_only_when_nothing_matches(typed):
     assert typed.search("ניר טואלט") == ["נייר טואלט לילי"]
     assert typed.search("סבון כל") == ["סבון כלים פיירי"] and typed.search("בלהבלה") == []
+
+
+def test_a_products_name_and_barcode_are_kept_as_they_are(conn):
+    """Added from a product page: 13 digits, and "4*56" is the pack."""
+    name = "מגב.האגיס ללא בישום 4*56"
+    a = shopping.add(conn, "hh", [name], "7290004131074", name)[0]
+    assert (a["text"], a["qty"], a["product"]) == (name, 1, "07290004131074")
+    b = shopping.add(conn, "hh", ["חלב"])[0]
+    assert shopping.update(conn, "hh", b["id"], product="7290004131074")["product"] == "07290004131074"
+    # rows saved before that are put right when the server starts
+    conn.execute("UPDATE shopping_items SET product = '7290004131074'")
+    shopping.migrate(conn)
+    assert {i["product"] for i in shopping.items(conn, "hh")} == {"07290004131074"}
+
+
+def test_loose_vegetables_are_counted_by_the_piece(conn):
+    stores = [TargetStore(c, "1", c.upper()) for c in "ab"]
+    for c, code, name, price in [("a", "1", "מלפפון", 9.9), ("b", "2", "מלפפון", 5.0), ("a", "3", "אבטיח", 4.0), ("b", "4", "אבטיח", 5.0)]:
+        add_item(conn, c, code, name)
+        conn.execute("UPDATE items SET is_weighted = 1, quantity = 1, unit_qty = 'קילו'")
+        add_price(conn, c, "1", code, price, 0, 0)
+    for c in "ab":
+        add_snapshots(conn, c, "1", [0])
+    conn.commit()
+    m = Market(conn, stores=stores, at=TODAY)
+    shopping.add(conn, "hh", ["4 מלפפון", "2 אבטיח", "3 קילו מלפפון"])
+    def plan(pieces):
+        return [(i["text"], i["cheapest"]["price"], i["cheapest"].get("kg")) for i in
+                shopping.plan(m, shopping.items(conn, "hh"), [], pieces=pieces)["items"]]
+    assert plan(True) == [("מלפפון", 2.0, 0.4), ("אבטיח", 8.0, None), ("קילו מלפפון", 15.0, None)]
+    assert plan(False)[0] == ("מלפפון", 20.0, None)      # an older app would call it a price per kilo
+
+
+def test_white_is_not_dairy():
+    from sales_finder.categories import category
+    assert [category(n) for n in ("סוכר לבן 1 קג", "קמח לבן", "פלפל לבן טחון", "לבנה 5%")] == ["pantry", "pantry", "pantry", "dairy"]
+

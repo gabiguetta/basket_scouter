@@ -172,7 +172,9 @@ private fun BottomLineCard(plan: ShoppingPlan) {
                 if (out.isNotEmpty()) Text("לא בהשוואה, כי יש בהן פחות מחצי מהרשימה: ${out.joinToString(", ") { shortName(it.store ?: it.chain) }}", style = small)
                 tooSmall.forEach { Text(belowMinimum(it), style = small) }
                 if (full.any { it.missing.isNotEmpty() }) Text("הסכומים הם לכל הרשימה: מה שחסר בחנות נספר לפי מחירו בחנויות האחרות.", style = small)
-                if (plan.items.any { it.cheapest?.isWeighted == true }) Text("מוצרים במשקל נספרו לפי ק\"ג.", style = small)
+                val loose = plan.items.mapNotNull { it.cheapest }.filter { it.isWeighted }
+                if (loose.any { it.kg == null }) Text("מוצרים במשקל בלי כמות נספרו לפי 1 ק\"ג.", style = small)
+                if (loose.any { it.kg != null }) Text("כמה יחידות של ירק או פרי נספרו לפי משקל משוער.", style = small)
             }
         }
     }
@@ -231,6 +233,15 @@ private fun ItemPrices(pi: PlanItem, onProduct: (String) -> Unit, onLink: () -> 
     }
 }
 
+/** How much the price is for: "×2", "price per kg", or for pieces of a vegetable "×4 · about 0.4 kg (estimate) · ₪9.90 per kg". */
+internal fun amountText(p: PlanPrice): String? = listOfNotNull(
+    p.qty.takeIf { it > 1 }?.let { "×$it" },
+    p.kg?.let { "כ-${kilos(it)} ק\"ג (הערכה)" },
+    if (p.kg != null && p.unitPrice != null) "${shekel(p.unitPrice)} לק\"ג" else "מחיר לק\"ג".takeIf { p.isWeighted },
+).joinToString(" · ").ifEmpty { null }
+
+private fun kilos(v: Double) = String.format(java.util.Locale.US, "%.2f", v).trimEnd('0').trimEnd('.')
+
 @Composable
 private fun PriceLine(p: PlanPrice, onProduct: (String) -> Unit, showStore: Boolean, standIn: Boolean = false) {
     val mod = p.gtin?.let { g -> Modifier.clickable { onProduct(g) } } ?: Modifier
@@ -238,7 +249,7 @@ private fun PriceLine(p: PlanPrice, onProduct: (String) -> Unit, showStore: Bool
         Column(Modifier.weight(1f)) {
             if (showStore) Text(shortName(p.store ?: ""), style = MaterialTheme.typography.bodyMedium)
             Text(
-                listOfNotNull(if (standIn) "אין שם את המוצר שלכם. דומה: ${p.name ?: ""}" else p.name, p.qty.takeIf { it > 1 }?.let { "×$it" }, "מחיר לק\"ג".takeIf { p.isWeighted },
+                listOfNotNull(if (standIn) "אין שם את המוצר שלכם. דומה: ${p.name ?: ""}" else p.name, amountText(p),
                     p.offer?.let { "מבצע: $it" },
                     "לקנות ${p.buy} ב-${shekel(p.pay ?: p.price)}".takeIf { showStore && p.buyMore },
                     p.tip?.let { t -> "מבצע: ${shekel(t.unitPrice)}" + (if (t.buy > 1) " ליח' בקניית ${t.buy}" else "") +

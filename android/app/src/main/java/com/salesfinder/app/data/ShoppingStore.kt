@@ -96,7 +96,7 @@ class ShoppingStore(
         val out = mutableListOf<Added>()
         change {
             for (t in texts) {
-                val parsed = ListText.parse(t) ?: continue
+                val parsed = ListText.parse(t, isName = product != null) ?: continue
                 val had = if (parsed.checked) null else sameLine(items, parsed.name, product)
                 val op = ListOp(newOp(), "add", tmp = nextTmp(), text = t.trim(), product = product, productName = productName)
                 enqueue(op)
@@ -250,7 +250,7 @@ class ShoppingStore(
             fun real(id: Long) = if (id < 0) s.aliases[id] ?: id else id
             for (o in s.pending) when (o.kind) {
                 "add" -> {
-                    val p = ListText.parse(o.text.orEmpty()) ?: continue
+                    val p = ListText.parse(o.text.orEmpty(), isName = o.product != null) ?: continue
                     val had = if (p.checked) null else sameLine(list, p.name, o.product)
                     if (had != null) {
                         list[list.indexOf(had)] = had.copy(
@@ -323,9 +323,11 @@ object ListText {
     )
     private val sizeWords = setOf("מידה", "שלב", "גודל", "מס", "מס'")
 
-    /** A typed or pasted line; Keep's checkbox marks are dropped. Null when nothing is left. */
-    fun parse(raw: String): Line? {
-        val (n, name) = quantity(raw.replaceFirst(mark, ""))
+    /** A typed or pasted line; Keep's checkbox marks are dropped. Null when nothing is left.
+     *  [isName]: a product's own name, where a number is its pack ("מגבונים 4*56") and not an amount. */
+    fun parse(raw: String, isName: Boolean = false): Line? {
+        val line = raw.replaceFirst(mark, "")
+        val (n, name) = if (isName) 1 to line.trim() else quantity(line)
         return if (name.isEmpty()) null else Line(name.take(120), n, ticked.containsMatchIn(raw))
     }
 

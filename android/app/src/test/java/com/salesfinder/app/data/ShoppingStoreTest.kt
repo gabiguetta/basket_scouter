@@ -139,6 +139,13 @@ class ShoppingStoreTest {
         server.down = false; b.poll(); assertFalse(b.offline)
     }
 
+    /** A number in a product's own name is its pack: "4*56" wipes are not 56 packs. */
+    @Test fun aProductsNameIsNotAnAmount() {
+        val name = "מגב.האגיס ללא בישום 4*56"
+        assertEquals(1 to name, ListText.parse(name, isName = true)!!.let { it.qty to it.name })
+        assertEquals(56, ListText.parse(name)!!.qty)
+    }
+
     /** The same cases as the server's test: what's shown while offline is what the server will make of it. */
     @Test fun readsAmountsLikeTheServer() {
         val cases = Api.json.parseToJsonElement(javaClass.classLoader!!.getResource("list_text.json")!!.readText()).jsonArray

@@ -140,7 +140,7 @@ class Api(serverUrl: String, private val deviceId: String? = null) : ListRemote 
 
     /** Where to buy the unchecked items: each store's total, the best store, a two-store split. */
     suspend fun listPlan(favorites: Set<String>): ShoppingPlan =
-        get(listOf("list", "plan"), storesParam(favorites), ShoppingPlan.serializer())
+        get(listOf("list", "plan"), storesParam(favorites) + ("pieces" to "true"), ShoppingPlan.serializer())
 
     suspend fun listCandidates(id: Long, favorites: Set<String>): List<ListCandidate> =
         get(listOf("list", "$id", "candidates"), storesParam(favorites), ListSerializer(ListCandidate.serializer()))

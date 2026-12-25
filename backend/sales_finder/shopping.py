@@ -16,6 +16,8 @@ import threading
 import time
 from datetime import datetime, timedelta
 
+from israeli_prices import to_gtin14
+
 from .categories import category
 from .deals import Listing, Market, StoreKey
 from .pricing import per_unit
@@ -68,6 +70,12 @@ def migrate(conn) -> None:
     if cols and "qty" not in cols:
         with conn:
             conn.execute("ALTER TABLE shopping_items ADD COLUMN qty INTEGER NOT NULL DEFAULT 1")
+    # products once saved with the 13 digits on the pack: prices are kept by 14, so they were never found
+    for table in ("shopping_items", "shopping_history") if cols else ():
+        for (p,) in conn.execute(f"SELECT DISTINCT product FROM {table} WHERE length(product) < 14").fetchall():
+            if to_gtin14(p):
+                with conn:
+                    conn.execute(f"UPDATE {table} SET product = ? WHERE product = ?", (to_gtin14(p), p))
 
 
 def _now() -> str:
@@ -129,13 +137,15 @@ def version(conn, owner: str) -> str:
 
 def _add(conn, owner: str, texts: list[str], product: str | None = None, product_name: str | None = None) -> list[dict]:
     """Add one item per text (a pasted list adds many). Keep-style checkboxes are stripped;
-    an item ticked there ("☑ קפה", "[x] קפה") comes in already checked."""
+    an item ticked there ("☑ קפה", "[x] קפה") comes in already checked. With a product, the text is
+    that product's name: a number in it ("מגבונים 4*56") is its pack, not how many to buy."""
     now = _now()
+    product = product and (to_gtin14(product) or product)
     added, merged = [], set()
     for t in texts:
         ticked = bool(re.match(r"^\s*(?:[☑✓✔✅]|\[[xX]\])", t))
         t = re.sub(r"^\s*(?:[☐☑✓✔✅•\-*]|\[[ xX]?\])\s*", "", t).strip()
-        n, t = parse_qty(t)
+        n, t = (1, t) if product else parse_qty(t)
         if not t:
             continue
         if not ticked:   # already on the list, not yet bought: one more of it, not a second line
@@ -178,6 +188,8 @@ def add(conn, owner: str, texts: list[str], product: str | None = None, product_
 
 def _update(conn, owner: str, item_id: int, **changes) -> dict:
     allowed = {k: v for k, v in changes.items() if k in ("text", "product", "product_name", "checked", "qty") and v is not None}
+    if allowed.get("product"):
+        allowed["product"] = to_gtin14(allowed["product"]) or allowed["product"]
     if "qty" in allowed:
         allowed["qty"] = max(1, min(99, int(allowed["qty"])))
     before = conn.execute("SELECT text FROM shopping_items WHERE id = ? AND owner = ?", (item_id, owner)).fetchone()
@@ -652,7 +664,32 @@ def pay_for(l: Listing, qty: int, more: bool = True, spend: float = 0.0) -> dict
     return {**best, "price": round(best["price"], 2), "pay": round(best["pay"], 2), "tip": tip}
 
 
-def _priced(market: Market, l: Listing, qty: int, match: str, more: bool = True, spend: float = 0.0) -> dict:
+# "מלפפון ×4" is four cucumbers, not four kilos. No price file says what one weighs: the vegetables are the
+# FDA's typical weights (tomato, pepper, onion, potato 148 g, carrot 78 g), the rest are estimates, and
+# the app shows the result as one. Anything not here (grapes, watermelon, herbs) stays by the kilo.
+_PIECE_KG = [(re.compile(p), kg) for p, kg in (
+    (r"שרי|תמר|מיובש|בצל ירוק|שאלוט|בייבי|מיני", None),
+    (r"^מלפפון", 0.10), (r"^גזר", 0.08), (r"^תפוז", 0.25), (r"^(?:עגבני|פלפל|בצל|תפו|אגס|אפרסק|נקטרינ|אפרסמון|סלק|קישו)", 0.15),
+    (r"^(?:בטטה|אבוקדו|אשכולית)", 0.25), (r"^(?:לימון|קלמנטינ|מנדרינ|קיווי|שזיף)", 0.09),
+    (r"^(?:בננ)", 0.15), (r"^(?:חציל|מנגו)", 0.35))]
+_IN_KILOS = re.compile(r"קילו|ק[\"'״׳]?ג(?![א-ת])")
+
+
+def _pieces_kg(l: Listing, text: str, qty: int) -> float | None:
+    """About how many kilos `qty` pieces of this loose vegetable are; None when it isn't bought by the piece."""
+    if qty < 2 or not l.is_weighted or l.gtin and _kilo_pack(l.name) or _IN_KILOS.search(text) or category(l.name, True) != "produce":
+        return None
+    name = (l.name or "").strip()
+    return next((round(kg * qty, 2) if kg else None for p, kg in _PIECE_KG if p.search(name)), None)
+
+
+def _priced(market: Market, l: Listing, qty: int, match: str, more: bool = True, spend: float = 0.0, kilos=None) -> dict:
+    if kg := kilos and kilos(l):
+        whole = max(1, int(kg))         # an offer for 2 kg counts once two are bought
+        per_kg = pay_for(l, whole, False, spend)
+        one = per_kg["price"] / whole
+        return {**_priced(market, l, whole, match, False, spend), "price": round(one * kg, 2), "pay": round(one * kg, 2),
+                "unit_price": round(one, 2), "qty": qty, "buy": qty, "tip": None, "kg": kg}
     b = pay_for(l, qty, more, spend)
     unit, tip = b["price"] / qty, b["tip"]
     size, measure = market.size_of(l)
@@ -991,14 +1028,14 @@ def _size_class(name: str | None) -> str | None:
 
 def _price_item(market: Market, key: StoreKey, item: dict, guess_gtin: str | None,
                 ref_hint: tuple[float | None, str | None] = (None, None), allowed=None) -> dict | None:
-    qty, text = parse_qty(item["text"])
-    qty *= max(1, item.get("qty") or 1)
+    text, qty = item["text"], max(1, item.get("qty") or 1)      # the amount was read when it was added
+    kilos = item.get("_pieces") and (lambda l: _pieces_kg(l, item["text"], qty))
     spend = item.get("_spend", {}).get(key, 0.0)
     gtin = item["product"] or guess_gtin
     if gtin:
         lst = next((l for l in market.by_gtin.get(gtin, []) if (l.chain, l.store_id) == key and not market.is_suspect(l)), None)
         if lst:
-            return _priced(market, lst, qty, "exact" if item["product"] else "bought", spend=spend)
+            return _priced(market, lst, qty, "exact" if item["product"] else "bought", spend=spend, kilos=kilos)
         if item["product"]:
             # the exact product isn't sold here: fall back to similar products by its name,
             # without its packaging words ("ביצים 12 יח גדול L" -> ביצים, of size class L)
@@ -1020,6 +1057,8 @@ def _price_item(market: Market, key: StoreKey, item: dict, guess_gtin: str | Non
     lst = _pick(market, cands, ref_size, measure, qty, False, spend)
     if lst is None:
         return None
+    if kilos and kilos(lst):
+        return {**_priced(market, lst, qty, "similar", spend=spend, kilos=kilos), "_weak": _matches(lst.name, words) == 1}
     plain = {**_priced(market, lst, qty, "similar", False, spend), "_weak": _matches(lst.name, words) == 1}
     lst = _pick(market, cands, ref_size, measure, qty, True, spend)
     bulk = {**_priced(market, lst, qty, "similar", True, spend), "_weak": _matches(lst.name, words) == 1, "_plain": plain}
@@ -1090,7 +1129,7 @@ def _guess(item: dict, usual: list[tuple[str, str | None, int]]) -> str | None:
     """The product the household bought before under this text (most often bought)."""
     if item["product"]:
         return None
-    words = _words(parse_qty(item["text"])[1])
+    words = _words(item["text"])
     hits = [(times, gtin) for name, gtin, times in usual if gtin and _matches(name, words)]
     return max(hits)[1] if hits else None
 
@@ -1103,22 +1142,23 @@ def _basket_offers(market: Market, key: StoreKey) -> list:
 
 
 def plan(market: Market, list_items: list[dict], usual: list[tuple[str, str | None, int]],
-         usual_store: StoreKey | None = None, online: frozenset[StoreKey] = frozenset()) -> dict:
+         usual_store: StoreKey | None = None, online: frozenset[StoreKey] = frozenset(), pieces: bool = False) -> dict:
     """What the unchecked items cost at each of the user's stores, like for like; the best store;
     which store is the household's usual one and which are online; and the trip summary: usual store vs.
-    the usually-cheapest vs. online with delivery, plus sales on list items at stores they pass by."""
-    todo = [i for i in list_items if not i["checked"]]
+    the usually-cheapest vs. online with delivery, plus sales on list items at stores they pass by.
+    pieces: count several of a loose vegetable by their weight (the app asks for it once it can say so)."""
+    todo = [{**i, "_pieces": pieces} for i in list_items if not i["checked"]]
     stores = list(market.stores)
     guesses = {i["id"]: _guess(i, usual) for i in todo}
 
     def price_all(todo: list[dict]) -> dict[int, dict[StoreKey, dict]]:
         prices = {}
         for i in todo:
-            words = _look_for(market, i.get("product_name") or parse_qty(i["text"])[1])
+            words = _look_for(market, i.get("product_name") or i["text"])
             hint = _reference(market, words) if words else (None, None)
             g = guesses[i["id"]]
             found = {k: p for k in stores if (p := _price_item(market, k, i, g, hint))}
-            found = _same_kind(market, i, _look_for(market, parse_qty(i["text"])[1]) or words, found,
+            found = _same_kind(market, i, _look_for(market, i["text"]) or words, found,
                                lambda k, ok, i=i, g=g, hint=hint: _price_item(market, k, i, g, hint, allowed=ok))
             prices[i["id"]] = _settle(_drop_outliers(_same_measure(found)))
         return prices
@@ -1280,7 +1320,7 @@ def _trip(market: Market, todo: list[dict], prices: dict, per_store: list[dict],
 def candidates(market: Market, item: dict, usual: list[tuple[str, str | None, int]], limit: int = 12) -> list[dict]:
     """Products this item could mean, to link it: the household's own first, then
     common products (sold by more chains) at the user's stores."""
-    words = _look_for(market, parse_qty(item["text"])[1])
+    words = _look_for(market, item["text"])
     out, seen = [], set()
     for name, gtin, times in sorted(usual, key=lambda u: -u[2]):
         if gtin and _matches(name, words) and gtin not in seen:

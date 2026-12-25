@@ -47,4 +47,12 @@ class BottomLineTest {
     }
 
     @Test fun oneStoreOnly() = assertNull(line(s("ברקת", 10.0)).versus)
+
+    @Test fun howMuchThePriceIsFor() {
+        fun p(qty: Int, kg: Double?, weighted: Boolean = true) = com.salesfinder.app.data.PlanPrice(price = 3.96, qty = qty, isWeighted = weighted, kg = kg, unitPrice = 9.9)
+        assertEquals("×4 · כ-0.4 ק\"ג (הערכה) · ₪9.90 לק\"ג", amountText(p(4, 0.4)))
+        assertEquals("מחיר לק\"ג", amountText(p(1, null)))
+        assertEquals("×2", amountText(p(2, null, weighted = false)))
+        assertNull(amountText(p(1, null, weighted = false)))
+    }
 }

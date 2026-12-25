@@ -545,6 +545,9 @@ data class PlanPrice(
     val pay: Double? = null,
     /** A multi-buy offer not counted in [price]: it needs more units than it's worth taking. */
     val tip: OfferTip? = null,
+    /** Loose vegetables counted by the piece: about how much [qty] of them weigh. [price] is for that. */
+    val kg: Double? = null,
+    @SerialName("unit_price") val unitPrice: Double? = null,
 ) {
     val buyMore: Boolean get() = (buy ?: qty) > qty
 }
