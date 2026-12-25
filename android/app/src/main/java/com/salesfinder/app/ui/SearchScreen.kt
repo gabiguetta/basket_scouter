@@ -1,5 +1,7 @@
 package com.salesfinder.app.ui
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,7 +84,7 @@ fun SearchScreen(
         if (text.length < 2 || api == null) { results = null; failed = null; return@LaunchedEffect }
         delay(200)
         loading = true
-        runCatching { api.searchPrices(text, favorites) }
+        tryLoad { api.searchPrices(text, favorites) }
             .onSuccess { results = it; failed = null }
             .onFailure { failed = friendlyError(it) }
         loading = false
@@ -143,11 +145,12 @@ private fun ResultRow(r: SearchResult, onClick: () -> Unit) {
             }
         }
         Spacer(Modifier.width(12.dp))
-        Column(horizontalAlignment = Alignment.End) {
+        // Large text: the store's name wraps instead of squeezing out the product's
+        Column(Modifier.widthIn(max = 140.dp), horizontalAlignment = Alignment.End) {
             Text(shekel(r.price) + if (r.isWeighted) " לק\"ג" else "", style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold)
             Text("ב${shortName(r.store ?: r.chain)}", style = MaterialTheme.typography.bodySmall,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                textAlign = TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.salesfinder.app.receipt
 
+import com.salesfinder.app.ui.receiptBottomLine
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -24,7 +25,6 @@ import com.salesfinder.app.data.ReceiptResult
 import com.salesfinder.app.ui.Load
 import com.salesfinder.app.ui.friendlyError
 import com.salesfinder.app.ui.prepareReceiptJpeg
-import com.salesfinder.app.ui.shekel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -188,13 +188,9 @@ object ReceiptJob {
         val (title, text) = when (result) {
             is Load.Ok -> {
                 val r = result.value
-                val best = r.comparisons.firstOrNull()
-                when {
-                    r.store == null -> "הקבלה עובדה" to "לא זיהינו מאיזו חנות היא"
-                    best != null && best.saving > 0.005 ->
-                        "הקבלה מוכנה" to "ב${best.store ?: best.chain} הייתם חוסכים ${shekel(best.saving)}"
-                    else -> "הקבלה מוכנה" to "שילמתם את המחיר הזול ביותר בחנויות שלכם"
-                }
+                if (r.store == null) "הקבלה עובדה" to "לא זיהינו מאיזו חנות היא"
+                else "הקבלה מוכנה" to (receiptBottomLine(r, java.time.LocalDate.now())      // the same sentence the screen opens with
+                    ?: "כמה עולים המוצרים האלה בחנויות האחרות")
             }
             is Load.Failed -> "לא הצלחנו לעבד את הקבלה" to result.message
             else -> return

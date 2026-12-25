@@ -63,7 +63,7 @@ class ShoppingPlanUiTest {
 
     @Test fun cheaperOnlyWhenBuyingMoreSaysSo() {
         ui.setContent { ShoppingPlanScreen(api(), store(), emptySet(), {}, {}) }
-        sees("הכי כדאי סך הכול: רמי לוי")
+        sees("רק שם יש לפחות חצי מהרשימה: רמי לוי")
         sees("בקופה תשלמו עוד ₪10.00")
         sees("הכי זול ברמי לוי")
         sees("צריך לקנות 3 (תכננתם 2), ₪30.00 ביחד. בכמות שתכננתם: ₪28.00 בברקת")

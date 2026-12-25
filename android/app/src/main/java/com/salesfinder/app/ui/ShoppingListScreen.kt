@@ -1,5 +1,8 @@
 package com.salesfinder.app.ui
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -102,6 +105,16 @@ fun ShoppingListScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, 
         }
     }
 
+    /** Deleting is one tap next to the tick box, and it's gone from both phones: say so, with a way back. */
+    fun remove(gone: List<ShoppingItem>, say: String, delete: () -> Unit) {
+        delete()
+        scope.launch {
+            val r = snackbar.showSnackbar(say, actionLabel = "ביטול", duration = SnackbarDuration.Short)
+            if (r == SnackbarResult.ActionPerformed) store.restore(gone)
+        }
+    }
+    fun delete(item: ShoppingItem) = remove(listOf(item), "${item.text} נמחק מהרשימה") { store.delete(item.id) }
+
     // Keep in step with the other phone: check for its changes every few seconds while the screen is in front.
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(store) {
@@ -139,7 +152,9 @@ fun ShoppingListScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, 
     Scaffold(
         topBar = {
             TopAppBar(title = { Text("רשימת קניות") }, actions = {
-                if (done.isNotEmpty()) TextButton(onClick = { store.clearChecked() }) { Text("ניקוי הנקנים (${done.size})") }
+                if (done.isNotEmpty()) TextButton(onClick = {
+                    remove(done, if (done.size == 1) "פריט אחד שנקנה נמחק" else "${done.size} פריטים שנקנו נמחקו") { store.clearChecked() }
+                }) { Text("מחיקת מה שנקנה (${done.size})") }
             })
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -154,7 +169,7 @@ fun ShoppingListScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, 
                     items(open, key = { it.id }) { item ->
                         ItemRow(item,
                             onCheck = { store.set(item.id, checked = it) },
-                            onDelete = { store.delete(item.id) },
+                            onDelete = { delete(item) },
                             onClick = { editing = item })
                     }
                     if (open.isNotEmpty()) item(key = "trip") { TripCard(trip, onPlan) }
@@ -168,7 +183,7 @@ fun ShoppingListScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, 
                         items(done, key = { it.id }) { item ->
                             ItemRow(item,
                                 onCheck = { store.set(item.id, checked = it) },
-                                onDelete = { store.delete(item.id) },
+                                onDelete = { delete(item) },
                                 onClick = { editing = item })
                         }
                     }
@@ -243,7 +258,7 @@ private fun EmptyList() {
         Text("הרשימה ריקה", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.padding(4.dp))
         Text("כתבו מה צריך לקנות, במילים שלכם. אפשר גם להדביק רשימה שלמה מ-Keep, שורה לכל פריט.",
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
     }
 }
 
@@ -256,7 +271,7 @@ private fun AddField(api: Api?, onAdd: (List<String>, String?, String?) -> Unit)
         val q = text.trim()
         if (q.isEmpty() || '\n' in text || api == null) { suggestions = emptyList(); return@LaunchedEffect }
         delay(250)
-        suggestions = runCatching { api.listSuggest(q) }.getOrDefault(emptyList())
+        suggestions = tryLoad { api.listSuggest(q) }.getOrDefault(emptyList())
             .filter { it.text != q }.take(5)
     }
     fun submit() {
@@ -313,7 +328,7 @@ private fun ItemRow(item: ShoppingItem, onCheck: (Boolean) -> Unit, onDelete: ()
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(start = 4.dp, end = 4.dp).heightIn(min = 52.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Checkbox(item.checked, onCheckedChange = onCheck)
+        Checkbox(item.checked, onCheckedChange = onCheck, modifier = Modifier.semantics { contentDescription = item.text })
         Column(Modifier.weight(1f)) {
             Text(
                 if (item.qty > 1) "${item.text}  ×${item.qty}" else item.text,
@@ -331,7 +346,7 @@ private fun ItemRow(item: ShoppingItem, onCheck: (Boolean) -> Unit, onDelete: ()
             }
         }
         IconButton(onClick = onDelete) {
-            Icon(Icons.Filled.Close, "מחיקה", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Filled.Close, "מחיקת ${item.text}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -441,7 +456,7 @@ private fun TripCard(trip: PlanTrip?, onDetails: () -> Unit) {
     if (trip == null) return
     val compare = trip.cheapest != null || trip.online != null
     if (!compare && trip.dropIn.isEmpty()) {
-        TextButton(onClick = onDetails, modifier = Modifier.padding(horizontal = 8.dp)) { Text("איפה הכי כדאי לקנות? פירוט") }
+        TextButton(onClick = onDetails, modifier = Modifier.padding(horizontal = 8.dp)) { Text("כמה תעלה הרשימה בכל חנות") }
         return
     }
     Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -466,7 +481,7 @@ private fun TripCard(trip: PlanTrip?, onDetails: () -> Unit) {
                         style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
             }
-            TextButton(onClick = onDetails) { Text("איפה הכי כדאי לקנות? פירוט") }
+            TextButton(onClick = onDetails) { Text("כמה תעלה הרשימה בכל חנות") }
         }
     }
 }

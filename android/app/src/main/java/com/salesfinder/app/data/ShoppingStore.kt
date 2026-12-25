@@ -118,6 +118,13 @@ class ShoppingStore(
             product = product, productName = productName, unlink = unlink))
     }
 
+    /** Undo a deletion: the lines come back (at the end of the list), ticked and with their amounts. */
+    fun restore(gone: List<ShoppingItem>) = gone.forEach { g ->
+        // A ticked line must not join an open one with the same words
+        val back = add(listOf((if (g.checked) "☑ " else "") + g.text), g.product, g.productName).singleOrNull() ?: return@forEach
+        set(back.item.id, qty = back.qtyBefore + g.qty)
+    }
+
     fun delete(id: Long) = change { enqueue(ListOp(newOp(), "delete", target = id)) }
 
     /** Remove the bought lines, as shown here: not ones the other phone ticked since. */

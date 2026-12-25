@@ -1,5 +1,6 @@
 package com.salesfinder.app.ui
 
+import androidx.compose.ui.semantics.semantics
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -118,6 +119,16 @@ fun <T> rememberLoadKept(name: String, vararg keys: Any?, attempt: Int = 0, bloc
     return state
 }
 
+/** runCatching for screens: a load that was cancelled (the user kept typing, or left) stays silent
+ *  instead of coming back later as an error over the newer answer. */
+suspend fun <T> tryLoad(block: suspend () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Result.failure(e)
+}
+
 fun friendlyError(e: Throwable): String = when (e) {
     is ConnectException, is UnknownHostException, is SocketTimeoutException ->
         "אין חיבור לשרת. ודאו שאפליקציית Tailscale מחוברת בטלפון ושהמחשב דלוק."
@@ -164,7 +175,7 @@ fun qty(v: Double): String = if (v == v.toLong().toDouble()) v.toLong().toString
 
 @Composable
 fun Badge(text: String, color: Color) {
-    Surface(color = color.copy(alpha = 0.15f), contentColor = color, shape = RoundedCornerShape(50)) {
+    Surface(color = color.copy(alpha = 0.06f), contentColor = color, shape = RoundedCornerShape(50)) {
         Text(text, Modifier.padding(horizontal = 8.dp, vertical = 2.dp), style = MaterialTheme.typography.labelSmall)
     }
 }
@@ -205,8 +216,7 @@ fun PriceCard(
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 6.dp)) {
                     if (!compact) {
-                        if (p.isNotableDeal) Badge("מבצע משמעותי", MaterialTheme.colorScheme.primary)
-                        p.nearby?.takeIf { it.isDeal }?.let { Badge("${pct(it.pctBelow)} פחות מהזול בסביבה", MaterialTheme.colorScheme.primary) }
+                        p.nearby?.takeIf { it.isDeal }?.let { Badge("${pct(it.pctBelow)} פחות מהבאה בתור", MaterialTheme.colorScheme.primary) }
                     }
                     p.history?.takeIf { it.isDeal }?.let { h -> h.pctBelow?.let { Badge("${pct(it)} מתחת למחיר הרגיל כאן", MaterialTheme.colorScheme.primary) } }
                     if (p.possibleCodeCollision) Badge("ייתכן שזה מוצר אחר", MaterialTheme.colorScheme.error)
@@ -226,7 +236,8 @@ fun PriceCard(
         }
     }
     if (onClick != null) Card(onClick = onClick, colors = colors, modifier = Modifier.fillMaxWidth()) { content() }
-    else Card(colors = colors, modifier = Modifier.fillMaxWidth()) { content() }
+    // One stop for TalkBack: the store with its price, not ten loose texts
+    else Card(colors = colors, modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}) { content() }
 }
 
 /** A signed amount ("-₪12.60") kept left-to-right inside Hebrew text, so the sign stays in front. */
@@ -246,6 +257,13 @@ fun endsLabel(ends: String?, today: java.time.LocalDate = java.time.LocalDate.no
 /** "2026-12-20" -> "20/12". */
 fun shortDate(iso: String): String =
     runCatching { java.time.LocalDate.parse(iso.take(10)).let { "${it.dayOfMonth}/${it.monthValue}" } }.getOrDefault(iso)
+
+/** "2026-12-24 13:16" -> "24/12 13:16", with the year only when it isn't this one. */
+fun dateTime(iso: String, today: java.time.LocalDate = java.time.LocalDate.now()): String {
+    val day = runCatching { java.time.LocalDate.parse(iso.take(10)) }.getOrNull() ?: return iso
+    val year = if (day.year == today.year) "" else "/${day.year}"
+    return "${day.dayOfMonth}/${day.monthValue}$year ${iso.drop(11).take(5)}".trim()
+}
 
 /** Tabs whose selected one is bold, colored and underlined. Each tab draws its own line: the
  *  component's shared one disappears under the second tab in right-to-left. */

@@ -1,5 +1,8 @@
 package com.salesfinder.app
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import android.content.Intent
 import android.os.Bundle
 import androidx.compose.foundation.layout.size
@@ -134,8 +137,9 @@ private fun tabOf(route: String?): String? = when {
     route.startsWith("store/") || route.startsWith("stores") -> "home"
     route.startsWith("receipts/") || route == "receipt" -> "mine"
     route.startsWith("list/") -> "list"
-    route == "scan" || route == "search" || route == "stock-up" || route == "hidden" -> "home"
-    else -> route
+    route == "search" || route == "stock-up" -> "home"
+    tabs.any { it.route == route } -> route
+    else -> null      // a product, the scanner, hidden products: opened from any tab
 }
 
 @Composable
@@ -160,7 +164,11 @@ private fun App(settings: Settings, openRoute: String?, onOpened: () -> Unit) {
     androidx.compose.runtime.LaunchedEffect(favs) { HouseholdSync.push(api, favs) }
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
-    val current = tabOf(backStack?.destination?.route)
+    // A product page belongs to the tab it was opened from: that tab stays lit, and tapping it goes back to its start.
+    var lastTab by rememberSaveable { mutableStateOf("home") }
+    val ownTab = tabOf(backStack?.destination?.route)
+    LaunchedEffect(ownTab) { if (ownTab != null) lastTab = ownTab }
+    val current = ownTab ?: lastTab
     fun goTab(route: String) {
         if (route == current) {
             // Tapping the tab you're in goes back to its first screen (e.g. from a store page to home).
@@ -169,6 +177,7 @@ private fun App(settings: Settings, openRoute: String?, onOpened: () -> Unit) {
             }
             return
         }
+        lastTab = route      // the screen it comes back to may be a product, which doesn't say which tab it is in
         nav.navigate(route) {
             popUpTo(nav.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -204,7 +213,7 @@ private fun App(settings: Settings, openRoute: String?, onOpened: () -> Unit) {
                                 }
                             }) { Icon(tab.icon, contentDescription = null) }
                         },
-                        label = { Text(tab.label) },
+                        label = { Text(tab.label, textAlign = TextAlign.Center) },
                     )
                 }
             }
@@ -286,7 +295,10 @@ private fun App(settings: Settings, openRoute: String?, onOpened: () -> Unit) {
                     nameKey = entry.arguments?.getString("key").orEmpty()) { nav.popBackStack() }
             }
             composable("product/{code}") { entry ->
-                ProductScreen(api, store, entry.arguments?.getString("code").orEmpty(), favs, onProduct = { nav.navigate("product/$it") }) { nav.popBackStack() }
+                val scanned = remember(entry) { nav.previousBackStackEntry?.destination?.route == "scan" }
+                ProductScreen(api, store, entry.arguments?.getString("code").orEmpty(), favs, onProduct = { nav.navigate("product/$it") },
+                    onScan = { if (scanned) nav.popBackStack() else nav.navigate("scan") }, scanned = scanned,
+                    onSearch = { nav.navigate("search") }) { nav.popBackStack() }
             }
         }
     }

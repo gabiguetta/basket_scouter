@@ -290,7 +290,7 @@ private fun ListCard(open: List<String>, onList: () -> Unit, onPlan: () -> Unit)
                 Text(open.take(6).joinToString(" · ") + if (open.size > 6) " …" else "",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2, overflow = TextOverflow.Ellipsis)
-                OutlinedButton(onClick = onPlan) { Text("איפה הכי כדאי לקנות את הרשימה?") }
+                OutlinedButton(onClick = onPlan) { Text("כמה תעלה הרשימה בכל חנות") }
             } else {
                 Text("מוסיפים ברשימה, ושניכם רואים אותה.", style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -401,7 +401,7 @@ private fun StoreRowItem(r: StoreRow, cheapest: StoreRow?, onClick: () -> Unit) 
     ) {
         Column(Modifier.weight(1f)) {
             Text(shortName(r.name), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold,
-                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                maxLines = 2, overflow = TextOverflow.Ellipsis)
             address(r.name)?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -410,7 +410,7 @@ private fun StoreRowItem(r: StoreRow, cheapest: StoreRow?, onClick: () -> Unit) 
             Text(label, style = MaterialTheme.typography.bodySmall, color = color)
         }
         if (r.yours > 0) {
-            Badge("${r.yours} ${if (r.yours == 1) "מוצר" else "מוצרים"} שלכם", MaterialTheme.colorScheme.primary)
+            Badge(if (r.yours == 1) "מוצר אחד שלכם זול כאן" else "${r.yours} מוצרים שלכם זולים כאן", MaterialTheme.colorScheme.primary)
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -425,7 +425,7 @@ private fun rankLabel(r: StoreRow, cheapest: StoreRow?): Pair<String, Color> {
     val d = 100 * (idx / base - 1)
     return if (d < 1) "בערך כמו ${shortName(cheapest.name)}" to MaterialTheme.colorScheme.primary
     else "יקרה ב-${pct(d)} מ${shortName(cheapest.name)}" to
-        (if (d >= 10) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+        MaterialTheme.colorScheme.onSurfaceVariant
 }
 
 /** Long-lasting products on a big promotion (the user's own first): buy several now. Opens the whole list. */

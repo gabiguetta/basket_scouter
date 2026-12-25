@@ -16,7 +16,7 @@ class BottomLineTest {
 
     @Test fun aClearWinner() {
         val b = line(s("רמי לוי", 46.4, listOf("צ'יפס"), 17.9), s("ברקת", 69.6), s("מחסני השוק", 10.0, enough = false))
-        assertEquals("הכי כדאי סך הכול: רמי לוי", b.title)
+        assertEquals("הכי זול סך הכול: רמי לוי", b.title)
         assertEquals(64.3, b.sum!!, 0.001)
         assertEquals("₪5.30 פחות מברקת, הבאה בתור", b.versus)
         assertEquals("₪46.40 על 4 מתוך 5 הפריטים + כ-₪17.90 על מה שחסר שם (צ'יפס), בחנות אחרת", b.made)
@@ -28,6 +28,9 @@ class BottomLineTest {
         assertEquals("כמעט אותו מחיר בחביב", b.versus)
         assertEquals("כל הפריטים נמצאים שם", b.made)
     }
+
+    @Test fun aStoreWithMoreOfTheListIsntCalledCheapest() =
+        assertEquals("הכי כדאי, כי יש שם יותר מהרשימה: חביב", line(s("חביב", 60.0), s("רמי לוי", 50.0, listOf("סוכר"), 7.0)).title)
 
     @Test fun aCheaperStoreThatLacksItems() =
         assertEquals("ברמי לוי יוצא ₪3.00 פחות, אבל חסר שם: סוכר",
@@ -46,7 +49,13 @@ class BottomLineTest {
         assertNull(b.sum)
     }
 
-    @Test fun oneStoreOnly() = assertNull(line(s("ברקת", 10.0)).versus)
+    @Test fun oneStoreOnly() = assertEquals("רק שם יש לפחות חצי מהרשימה: ברקת", line(s("ברקת", 10.0)).title)
+
+    @Test fun aTieNamesBoth() {
+        val b = line(s("ברקת", 60.0), s("חביב", 60.0))
+        assertEquals("הכי זול סך הכול: ברקת, ובאותו מחיר חביב", b.title)
+        assertNull(b.versus)
+    }
 
     @Test fun howMuchThePriceIsFor() {
         fun p(qty: Int, kg: Double?, weighted: Boolean = true) = com.salesfinder.app.data.PlanPrice(price = 3.96, qty = qty, isWeighted = weighted, kg = kg, unitPrice = 9.9)

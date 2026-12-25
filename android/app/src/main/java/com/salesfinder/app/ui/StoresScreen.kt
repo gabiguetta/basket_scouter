@@ -1,5 +1,7 @@
 package com.salesfinder.app.ui
 
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
 import android.Manifest
 import android.content.pm.PackageManager
@@ -107,20 +109,22 @@ fun StoresScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, settin
     ) { padding ->
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             item {
-                Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                val change: (Boolean) -> Unit = { on ->
+                    when {
+                        !on -> scope.launch { settings.setNotifyAlerts(false); AlertsWorker.cancel(context) }
+                        Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
+                            context, Manifest.permission.POST_NOTIFICATIONS,
+                        ) != PackageManager.PERMISSION_GRANTED -> askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        else -> enable()
+                    }
+                }
+                Row(Modifier.fillMaxWidth().toggleable(notify, role = Role.Switch, onValueChange = change).padding(bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("התראות על מבצעים", style = MaterialTheme.typography.titleMedium)
                         Text("פעמיים ביום: מוצרים שאתם קונים שהוזלו בחנויות שלכם", style = MaterialTheme.typography.bodySmall)
                     }
-                    Switch(checked = notify, onCheckedChange = { on ->
-                        when {
-                            !on -> scope.launch { settings.setNotifyAlerts(false); AlertsWorker.cancel(context) }
-                            Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(
-                                context, Manifest.permission.POST_NOTIFICATIONS,
-                            ) != PackageManager.PERMISSION_GRANTED -> askPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                            else -> enable()
-                        }
-                    })
+                    Switch(checked = notify, onCheckedChange = null)       // the whole row is the switch
                 }
                 HorizontalDivider()
             }
@@ -161,7 +165,7 @@ fun StoresScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, settin
                                     store.status == "loading" -> "מורידים מחירים, זה לוקח עד כמה דקות..."
                                     store.status == "failed" -> "הורדת המחירים נכשלה, ננסה שוב בעדכון הבא"
                                     store.status == "missing" || store.stale -> "אין נתונים עדכניים"
-                                    else -> "מחירים מ-${store.pricesAsOf?.take(16) ?: "?"}"
+                                    else -> "מחירים מ-${store.pricesAsOf?.let(::dateTime) ?: "?"}"
                                 },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (problem) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,

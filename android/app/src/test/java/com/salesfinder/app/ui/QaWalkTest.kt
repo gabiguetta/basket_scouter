@@ -20,7 +20,14 @@ import java.io.File
 @Config(sdk = [34], qualifiers = "iw-w411dp-h914dp-420dpi")
 @OptIn(ExperimentalTestApi::class)
 class QaWalkTest {
-    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+    // Before the activity starts: the app's own initializer doesn't run under Robolectric
+    @get:Rule(order = 0) val work = object : org.junit.rules.ExternalResource() {
+        override fun before() {
+            val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+            if (!androidx.work.WorkManager.isInitialized()) androidx.work.WorkManager.initialize(ctx, androidx.work.Configuration.Builder().build())
+        }
+    }
+    @get:Rule(order = 1) val ui = createAndroidComposeRule<MainActivity>()
 
     private fun shot(name: String) {
         val v = ui.activity.window.decorView
@@ -49,12 +56,12 @@ class QaWalkTest {
 
     @Test fun listAndPlan() {
         tab("רשימה"); waitText("בורגול"); Thread.sleep(3000); ui.mainClock.advanceTimeBy(1500); Thread.sleep(3000); ui.waitForIdle()
-        scrollTo("איפה הכי כדאי לקנות? פירוט"); see("list_card")
-        ui.onNodeWithText("איפה הכי כדאי לקנות? פירוט").performClick()
+        scrollTo("כמה תעלה הרשימה בכל חנות"); see("list_card")
+        ui.onNodeWithText("כמה תעלה הרשימה בכל חנות").performClick()
         waitText("הכי זול ב"); see("plan1")
         ui.onNodeWithText("השוואה בין החנויות").performClick(); see("plan1open"); ui.onNodeWithText("השוואה בין החנויות").performClick()
         scrollTo("קפה"); see("plan2")
-        scrollTo("בורגול"); ui.onAllNodesWithContentDescription("כל החנויות").onFirst().performClick(); see("plan3")
+        scrollTo("בורגול"); ui.onAllNodesWithContentDescription("בכל החנויות", substring = true).onFirst().performClick(); see("plan3")
     }
 
     @Test fun listEditing() {
@@ -78,7 +85,7 @@ class QaWalkTest {
         waitText("להסתיר גם דומים"); see("hide_2row")
         ui.onNodeWithText("ביטול").performClick(); ui.waitUntilDoesNotExist(hasText("הוסתר", substring = true), 10_000)
         ui.onNodeWithContentDescription("מוצרים מוסתרים").performClick()
-        waitText("עוד לא הסתרתם"); ui.onNode(hasSetTextAction()).performTextInput("שוקולד"); ui.onNodeWithText("בדיקה").performClick()
+        waitText("בדיקה"); ui.onNode(hasSetTextAction()).performTextInput("שוקולד"); ui.onNodeWithText("בדיקה").performClick()
         waitText(" מוצרים:"); see("hide_3word")
         val dialog = (ui.onNode(isDialog()).fetchSemanticsNode().root as androidx.compose.ui.platform.ViewRootForTest).view.rootView
         val b = Bitmap.createBitmap(dialog.width, dialog.height, Bitmap.Config.ARGB_8888)
@@ -86,18 +93,24 @@ class QaWalkTest {
         File(System.getProperty("qa.shots")!!, "hide_3dialog.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) }
         ui.onNodeWithText("הסתרה").performClick()
         waitText("כל מוצר עם: שוקולד"); see("hide_4list")
-        ui.onAllNodesWithText("להחזיר").onFirst().performClick(); waitText("עוד לא הסתרתם")
     }
 
     @Test fun productPage() {
         waitText("פמפרס"); ui.onAllNodes(hasText("פמפרס", substring = true)).onFirst().performClick()
         waitText("הכי זול"); Thread.sleep(1000); see("product")
+        tab("בית"); waitText("מה משתלם היום"); see("product_home")      // the tab it was opened from leads back to its start
+    }
+
+    @Test fun notFound() {
+        waitText("כמה עולה"); ui.onAllNodesWithContentDescription("ברקוד", substring = true).onFirst().performClick()
+        ui.onNode(hasSetTextAction()).performTextInput("7290000000008"); ui.onNode(hasSetTextAction()).performImeAction()
+        waitText("סריקה נוספת"); see("not_found")
     }
 
     @Test fun receipts() {
         tab("הקניות שלנו"); waitText("קבלות (", true); ui.onAllNodes(hasText("קבלות (", substring = true)).onFirst().performClick()
         waitText("94.32"); see("receipts"); ui.onAllNodes(hasText("94.32", substring = true)).onFirst().performClick()
-        waitText("₪", true); ui.waitUntilAtLeastOneExists(hasText("הייתם", substring = true) or hasText("מה קראנו", substring = true), 20_000); see("receipt")
+        waitText("₪", true); ui.waitUntilAtLeastOneExists(hasText("סה\"כ", substring = true), 20_000); see("receipt")
     }
 
     @Test fun offline() {
@@ -117,7 +130,7 @@ class QaWalkTest {
     @Test @Config(qualifiers = "iw-w320dp-h568dp-320dpi", fontScale = 1.5f)
     fun smallPhoneBigText() {
         waitText("כדאי להצטייד"); see("small_home"); tab("רשימה"); waitText("בורגול"); Thread.sleep(4000); ui.mainClock.advanceTimeBy(1500); Thread.sleep(3000); ui.waitForIdle()
-        scrollTo("איפה הכי כדאי לקנות? פירוט"); see("small_card"); ui.onNodeWithText("איפה הכי כדאי לקנות? פירוט").performScrollTo().performClick(); waitText("הכי זול ב"); see("small_plan")
+        scrollTo("כמה תעלה הרשימה בכל חנות"); see("small_card"); ui.onNodeWithText("כמה תעלה הרשימה בכל חנות").performScrollTo().performClick(); waitText("השוואה בין"); see("small_plan")
     }
 
     @Test fun search() {

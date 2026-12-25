@@ -350,7 +350,7 @@ fun ResultList(
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (r.error != null || r.store == null) {
             item {
-                Text("לא זיהינו מאיזו חנות הקבלה. כרגע נתמכות רק החנויות ברשימת \"החנויות שלי\".",
+                Text("לא זיהינו מאיזו חנות הקבלה. אפשר לקרוא קבלות רק מהחנויות שלכם. הוספת חנות: בהגדרות.",
                     style = MaterialTheme.typography.bodyLarge)
             }
             onAnother?.let { item { TextButton(onClick = it) { Text("קבלה אחרת") } } }
@@ -359,7 +359,7 @@ fun ResultList(
         item {
             Text(r.store.label ?: r.store.chain, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(
-                listOfNotNull(r.purchasedAt?.take(16), r.total?.let { "סה\"כ ${shekel(it)}" }).joinToString(" · "),
+                listOfNotNull(r.purchasedAt?.let(::dateTime), r.total?.let { "סה\"כ ${shekel(it)}" }).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (r.lines.isNotEmpty()) {
@@ -503,7 +503,8 @@ private fun IncompleteNotice(c: Completeness, onAddPhoto: () -> Unit, onRetake: 
 private fun ComparisonCard(c: StoreComparison) {
     var expanded by rememberSaveable(c.chain, c.storeId) { mutableStateOf(false) }
     val cheaper = c.saving > 0.005
-    val accent = if (cheaper) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    // Dearer elsewhere is good news about this shopping, not an error
+    val accent = if (cheaper) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Card(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth().animateContentSize(),
         colors = CardDefaults.cardColors()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -511,7 +512,7 @@ private fun ComparisonCard(c: StoreComparison) {
                 Text(c.store ?: c.chain, style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                 Text(
-                    if (cheaper) "חיסכון ${shekel(c.saving)}" else "יקר ב-${shekel(-c.saving)}",
+                    if (cheaper) "${shekel(c.saving)} פחות" else "${shekel(-c.saving)} יותר",
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = accent,
                 )
             }
@@ -521,7 +522,7 @@ private fun ComparisonCard(c: StoreComparison) {
                 style = MaterialTheme.typography.bodyMedium,
             )
             c.biggestGap?.let { g ->
-                Text("הפער הגדול ביותר: ${g.name ?: g.itemCode}", style = MaterialTheme.typography.bodyMedium,
+                Text("הכי משתלם שם: ${g.name ?: g.itemCode}", style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
                 Text("שילמתם ${shekel(g.paid)}, שם ${shekel(g.costThere)} (${amountText(g)})" +
                     if (g.match == "approximate") " · הותאם לפי שם: ${g.nameThere}" else "",

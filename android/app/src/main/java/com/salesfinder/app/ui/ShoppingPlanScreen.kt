@@ -64,7 +64,7 @@ fun ShoppingPlanScreen(api: Api?, store: ShoppingStore, favorites: Set<String>, 
     var linking by remember { mutableStateOf<PlanItem?>(null) }
     Scaffold(topBar = {
         TopAppBar(
-            title = { Text("איפה הכי כדאי לקנות") },
+            title = { Text("איפה לקנות את הרשימה") },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "חזרה") } },
         )
     }) { padding ->
@@ -130,8 +130,17 @@ internal fun bottomLine(plan: ShoppingPlan): BottomLine {
             else -> "ב${name(n)} יוצא ${shekel(-d)} פחות, אבל חסר שם: ${n.missing.joinToString(", ")}"
         }
     }
-    return BottomLine("הכי כדאי סך הכול: ${name(best)}", best.sum,
-        if (parts.isEmpty()) "כל הפריטים נמצאים שם" else parts.joinToString(" + "), versus,
+    // "Cheapest" only when it is: a store with more of the list can lead over a slightly cheaper one
+    val cheapest = next == null || next.sum >= best.sum - 0.005
+    val tie = next?.takeIf { cheapest && it.sum <= best.sum + 0.005 }
+    val lead = when {
+        next == null -> "רק שם יש לפחות חצי מהרשימה: "
+        cheapest -> "הכי זול סך הכול: "
+        else -> "הכי כדאי, כי יש שם יותר מהרשימה: "
+    }
+    return BottomLine(lead + name(best) +
+        (tie?.let { ", ובאותו מחיר ${name(it)}" } ?: ""), best.sum,
+        if (parts.isEmpty()) "כל הפריטים נמצאים שם" else parts.joinToString(" + "), versus.takeIf { tie == null },
         "בקופה תשלמו עוד ${shekel(best.extra)}, כי חלק מהמבצעים דורשים לקנות יותר מהמתוכנן".takeIf { best.extra >= 0.5 })
 }
 
@@ -205,9 +214,9 @@ private fun ItemPrices(pi: PlanItem, onProduct: (String) -> Unit, onLink: () -> 
         Column(Modifier.clickable(onClick = onLink).padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(pi.text, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-                pi.cheapest?.let { Text(shekel(it.price), style = MaterialTheme.typography.titleSmall) }
+                pi.cheapest?.let { Text(shekel(if (it.buyMore) it.pay ?: it.price else it.price), style = MaterialTheme.typography.titleSmall) }
                 if (pi.prices.size > 1) IconButton(onClick = { open = !open }, Modifier.size(32.dp)) {
-                    Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, "כל החנויות")
+                    Icon(if (open) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, if (open) "הסתרת החנויות" else "המחיר של ${pi.text} בכל החנויות")
                 }
             }
             val c = pi.cheapest

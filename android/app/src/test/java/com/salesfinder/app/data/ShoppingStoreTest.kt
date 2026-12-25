@@ -140,6 +140,24 @@ class ShoppingStoreTest {
     }
 
     /** A number in a product's own name is its pack: "4*56" wipes are not 56 packs. */
+    @Test fun undoBringsLinesBackAsTheyWere() {
+        val p = phone(Server(), dir.newFile("undo.json").also { it.delete() })
+        p.add(listOf("3 חלב", "☑ קמח", "ביצים"))
+        val before = p.shown()
+        val gone = p.items.toList()
+        gone.forEach { p.delete(it.id) }
+        p.restore(gone)
+        assertEquals(before.toSet(), p.shown().toSet())
+        // A bought line returns as bought, also when the same words are on the list again
+        val flour = p.items.first { it.text == "קמח" }
+        p.delete(flour.id); p.add(listOf("קמח")); p.restore(listOf(flour))
+        assertEquals(setOf(false, true), p.items.filter { it.text == "קמח" }.map { it.checked }.toSet())
+        // ...and an open one joins the new line, with both amounts
+        val milk = p.items.first { it.text == "חלב" }
+        p.delete(milk.id); p.add(listOf("חלב")); p.restore(listOf(milk))
+        assertEquals(4, p.items.single { it.text == "חלב" }.qty)
+    }
+
     @Test fun aProductsNameIsNotAnAmount() {
         val name = "מגב.האגיס ללא בישום 4*56"
         assertEquals(1 to name, ListText.parse(name, isName = true)!!.let { it.qty to it.name })

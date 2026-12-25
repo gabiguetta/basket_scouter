@@ -1,5 +1,13 @@
 package com.salesfinder.app.ui
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.unit.Dp
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,6 +55,9 @@ fun ProductScreen(
     api: Api?, store: ShoppingStore, barcode: String, favorites: Set<String>, onProduct: (String) -> Unit = {},
     /** Set for produce and other items without a barcode, found by name ("עגבניה|1"). */
     nameKey: String? = null,
+    /** To the scanner; [scanned]: this product was just scanned, so the next one probably will be too. */
+    onScan: () -> Unit = {}, scanned: Boolean = false,
+    onSearch: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     var attempt by remember { mutableIntStateOf(0) }
@@ -59,6 +70,10 @@ fun ProductScreen(
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     Scaffold(
         snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
+        floatingActionButton = {
+            if (scanned && (state as? Load.Ok)?.value?.found == true) ExtendedFloatingActionButton(
+                onClick = onScan, icon = { Icon(Icons.Filled.QrCodeScanner, null) }, text = { Text("סריקה נוספת") })
+        },
         topBar = {
             TopAppBar(
                 title = {},
@@ -101,16 +116,19 @@ fun ProductScreen(
         when (val s = state) {
             Load.Loading -> LoadingBox()
             is Load.Failed -> ErrorBox(s.message) { attempt++ }
-            is Load.Ok -> ScanResultList(s.value, Modifier.padding(padding), onProduct)
+            is Load.Ok -> ScanResultList(s.value, Modifier.padding(padding), if (scanned) 88.dp else 16.dp, onScan, onSearch, onProduct)
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ScanResultList(r: ScanResult, modifier: Modifier, onProduct: (String) -> Unit) {
+private fun ScanResultList(
+    r: ScanResult, modifier: Modifier, bottom: Dp, onScan: () -> Unit, onSearch: () -> Unit, onProduct: (String) -> Unit,
+) {
     LazyColumn(
-        modifier,
-        contentPadding = PaddingValues(16.dp),
+        modifier.fillMaxSize(),      // as wide as its text, it would sit on the wrong side
+        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = bottom),     // clear of the button
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         if (!r.found) {
@@ -123,6 +141,12 @@ private fun ScanResultList(r: ScanResult, modifier: Modifier, onProduct: (String
                 }
                 Text(why, style = MaterialTheme.typography.bodyLarge)
             }
+            item {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onScan) { Text("סריקה נוספת") }
+                    OutlinedButton(onClick = onSearch) { Text("חיפוש לפי שם") }
+                }
+            }
             return@LazyColumn
         }
         item {
@@ -132,7 +156,7 @@ private fun ScanResultList(r: ScanResult, modifier: Modifier, onProduct: (String
                 p?.quantity?.let { q -> p.unit?.let { "${qty(q)} $it" } },
                 "לק\"ג".takeIf { p?.isWeighted == true },
                 p?.manufacturer?.takeIf { it.isNotBlank() && it != "לא ידוע" },
-                r.barcode.digits.takeIf { it.isNotBlank() },
+                r.barcode.digits.trimStart('0').takeIf { it.isNotBlank() },
             ).joinToString(" · ")
             if (size.isNotEmpty()) Text(size, style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -154,7 +178,7 @@ private fun ScanResultList(r: ScanResult, modifier: Modifier, onProduct: (String
             }
         }
         if (r.staleStores.isNotEmpty()) item { StaleNote(r.staleStores) }
-        fun title(p: com.salesfinder.app.data.StorePrice) = p.store ?: p.chain
+        fun title(p: com.salesfinder.app.data.StorePrice) = shortName(p.store ?: p.chain) + if (p === usual) " (הרגילה)" else ""
         fun note(p: com.salesfinder.app.data.StorePrice) = if (p.match == "similar") "מוצר דומה: ${p.name ?: ""}" else null
         r.cheapest?.let { best ->
             item { Text("הכי זול", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary) }
@@ -168,7 +192,7 @@ private fun ScanResultList(r: ScanResult, modifier: Modifier, onProduct: (String
         if (r.notCarriedAt.isNotEmpty()) {
             item {
                 Text(
-                    "לא מופיע במחירון של: " + r.notCarriedAt.joinToString(", ") { it.store ?: it.chain },
+                    "לא מופיע במחירון של: " + r.notCarriedAt.joinToString(", ") { shortName(it.store ?: it.chain) },
                     style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp),
                 )
             }

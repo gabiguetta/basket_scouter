@@ -126,7 +126,7 @@ private fun Products(
     LaunchedEffect(query) {
         if (query.trim().length < 2) { hits = null; return@LaunchedEffect }
         delay(300)   // wait for the user to stop typing
-        hits = runCatching { api?.search(query.trim()) }.getOrNull()
+        hits = tryLoad { api?.search(query.trim()) }.getOrNull()
     }
     val mine = (state as? Load.Ok)?.value.orEmpty()
     val mineBarcodes = mine.mapNotNull { it.barcode }.toSet()
@@ -179,7 +179,7 @@ private fun Products(
                         Text(listOfNotNull(h.manufacturer?.takeIf { it.isNotBlank() && it != "General" },
                             "נמכר ב-${h.chains} רשתות").joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                     }
-                    if (added) Text("ברשימה", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                    if (added) Text("כבר במוצרים שלכם", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                     else IconButton(onClick = {
                         scope.launch {
                             if (runCatching { api?.setWatched(h.barcode.trimStart('0').padStart(13, '0'), true) }.isSuccess) {
@@ -227,7 +227,7 @@ private fun ProductRow(
             Text(p.name ?: p.product, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             val source = listOfNotNull(
                 p.timesBought.takeIf { it > 0 }?.let { if (it == 1) "מקבלה" else "ב-$it קבלות" },
-                "סימנתם".takeIf { p.watched },
+                "במעקב".takeIf { p.watched },
                 p.lastPaid?.let { "שילמתם ${shekel(it)}${if (p.perKg) " לק\"ג" else ""}" },
                 p.lastStore?.let { "ב${shortName(it)}" },
             )
@@ -241,7 +241,7 @@ private fun ProductRow(
         else IconButton(onClick = onAddToList, enabled = p.name != null) {
             Icon(Icons.Filled.AddShoppingCart, "הוספה לרשימת הקניות")
         }
-        IconButton(onClick = onRemove) { Icon(Icons.Filled.Close, "הסרה מהמוצרים שלי") }
+        IconButton(onClick = onRemove) { Icon(Icons.Filled.Close, "הסרת ${p.name ?: "המוצר"} מהמוצרים שלכם") }
     }
 }
 
@@ -275,7 +275,7 @@ private fun Receipts(api: Api?, favorites: Set<String>, state: Load<List<Receipt
                                 Column(Modifier.weight(1f)) {
                                     Text(shortName(r.store ?: r.chain), style = MaterialTheme.typography.bodyLarge,
                                         fontWeight = FontWeight.SemiBold)
-                                    Text(listOfNotNull(r.purchasedAt?.take(16), "${r.lines} שורות").joinToString(" · "),
+                                    Text(listOfNotNull(r.purchasedAt?.let(::dateTime), if (r.lines == 1) "מוצר אחד" else "${r.lines} מוצרים").joinToString(" · "),
                                         style = MaterialTheme.typography.bodySmall)
                                 }
                                 r.total?.let { Text(shekel(it), style = MaterialTheme.typography.titleMedium) }

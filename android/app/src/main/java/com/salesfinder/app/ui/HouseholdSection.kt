@@ -1,5 +1,6 @@
 package com.salesfinder.app.ui
 
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import kotlinx.coroutines.launch
  * alerts. One phone shows a code, the other enters it. Either can stop sharing at
  * any time and keeps a copy of everything shared so far.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun HouseholdSection(api: Api?, store: ShoppingStore, favorites: Set<String>, settings: Settings) {
     val scope = rememberCoroutineScope()
@@ -83,7 +85,7 @@ fun HouseholdSection(api: Api?, store: ShoppingStore, favorites: Set<String>, se
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("שיתוף עם בן/בת הזוג", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             when {
-                status == null -> Text("בודקים...", style = MaterialTheme.typography.bodySmall)
+                status == null -> Text(if (HouseholdSync.failed) "אין חיבור כרגע. אפשר לשתף או להצטרף כשהחיבור יחזור." else "בודקים...", style = MaterialTheme.typography.bodySmall)
                 status.inHousehold -> Text(
                     "משותף: ${status.members} טלפונים רואים את אותן קבלות, מוצרים, חנויות והתראות.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -120,7 +122,7 @@ fun HouseholdSection(api: Api?, store: ShoppingStore, favorites: Set<String>, se
                     TextButton(onClick = { joining = false; code = "" }) { Text("ביטול") }
                 }
             } else if (status != null) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(enabled = !busy, onClick = { run { client ->
                         invite = client.householdInvite()
                         HouseholdSync.pull(client, settings, favorites)      // shares this phone's stores before the other one joins

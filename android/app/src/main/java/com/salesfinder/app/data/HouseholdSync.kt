@@ -12,9 +12,15 @@ import androidx.compose.runtime.setValue
 object HouseholdSync {
     var status by mutableStateOf<HouseholdStatus?>(null)
 
+    /** The last look at the server failed: [status] is unknown or old. */
+    var failed by mutableStateOf(false)
+        private set
+
     /** Pull: the household's store list wins over this phone's. */
     suspend fun pull(api: Api, settings: Settings, favorites: Set<String>) {
-        val st = runCatching { api.household() }.getOrNull() ?: return
+        val st = runCatching { api.household() }.getOrNull()
+        failed = st == null
+        if (st == null) return
         status = st
         val shared = st.stores?.toSet()
         if (shared.isNullOrEmpty()) push(api, favorites)       // a new household: its first list is this phone's

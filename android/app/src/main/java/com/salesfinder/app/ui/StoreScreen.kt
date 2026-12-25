@@ -316,5 +316,5 @@ fun alertNote(a: Alert): String? = listOfNotNull(
     a.nearby?.takeIf { it.isDeal }?.cheapestOther?.similar?.takeIf { it != a.name }?.let { "שם: $it" },
     a.yourName?.takeIf { a.match == "approximate" && it != a.name }?.let { "בקבלה: $it" },
     a.timesBought.takeIf { it > 1 }?.let { "קניתם $it פעמים" },
-    "ברשימה שלכם".takeIf { a.watched },
+    "במעקב".takeIf { a.watched },
 ).joinToString(" · ").ifEmpty { null }
